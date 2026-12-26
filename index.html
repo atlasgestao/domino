@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<meta charset="utf-8"><title>Parceiro de Dominó — ganhe do computador no automático</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="O app que joga dominó por você contra o computador: lê a mesa, calcula a melhor peça e clica sozinho. Baixe e teste grátis com 10 partidas.">
+<meta property="og:title" content="Parceiro de Dominó"><meta property="og:description" content="Ele joga por você e você só assiste ganhar. Teste grátis com 10 partidas.">
+<style>
+:root{--n0:#0b1430;--n1:#13224f;--n2:#20356f;--line:#2b3f7a;--cr:#fbf2e3;--cz:#aab6dc;--vd:#3dd584;--vd2:#2bb76e;--or:#f5be46;--r:16px;--mx:1080px}
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:var(--n0);color:var(--cr);font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit}.wrap{max-width:var(--mx);margin:0 auto;padding:0 20px}
+.bt{appearance:none;border:0;border-radius:12px;padding:15px 26px;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:transform .08s,filter .15s}
+.bt:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.vd{background:linear-gradient(180deg,var(--vd),var(--vd2));color:#06241a;box-shadow:0 8px 24px #3dd58440}
+.ou{background:var(--or);color:#2a1b03}.lin{background:#ffffff0d;color:var(--cr);box-shadow:inset 0 0 0 1.5px var(--line)}
+.sm{font-size:14px;padding:11px 18px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:#0b1430d9;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:64px}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+nav .sp{flex:1}
+nav .links{display:flex;gap:22px;color:var(--cz);font-size:15px}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--cr)}
+@media(max-width:760px){nav .links{display:none}}
+/* hero */
+.hero{position:relative;padding:72px 0 40px;text-align:center}
+.hero::before{content:"";position:absolute;inset:-20% -20% auto -20%;height:620px;background:radial-gradient(60% 60% at 50% 0,#27409a55,transparent 70%);z-index:-1}
+.tag{display:inline-block;background:#3dd58418;color:var(--vd);border:1px solid #3dd58455;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;margin-bottom:20px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 16px;font-weight:900;letter-spacing:-1px}
+h1 .g{background:linear-gradient(90deg,var(--vd),var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--cz);font-size:clamp(17px,2.4vw,21px);max-width:640px;margin:0 auto 28px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.hint{color:var(--cz);font-size:14px;margin-top:14px}
+/* mock */
+.mock{margin:46px auto 0;max-width:760px;background:linear-gradient(180deg,#16254f,#0e1a3d);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 30px 80px #0007}
+.mock .bar{display:flex;gap:7px;margin-bottom:14px}.mock .bar i{width:11px;height:11px;border-radius:50%;background:#ffffff26}
+.board{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:center}
+.mesa{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:#0b1430;border-radius:12px;padding:18px;min-height:150px}
+.pcard{background:var(--n1);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left}
+.pcard b{color:var(--vd)}
+@media(max-width:620px){.board{grid-template-columns:1fr}}
+
+.player{position:relative;margin:46px auto 0;max-width:820px;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px #0007;background:#0e1a3d}
+.player .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(60% 80% at 50% 40%,#1a2c5e,#0c1738)}
+.player .play{width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(180deg,var(--vd),var(--vd2));display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #3dd58455;transition:transform .1s}
+.player .play:hover{transform:scale(1.06)}
+.player .play svg{margin-left:4px}
+.player .pht{font-size:20px;font-weight:800}.player .phs{color:var(--cz);font-size:14px}
+/* sections */
+section{padding:60px 0}
+.eyebrow{text-align:center;color:var(--or);font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:13px;margin-bottom:8px}
+h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px;text-align:center;font-weight:900;letter-spacing:-.5px}
+.ss{text-align:center;color:var(--cz);max-width:620px;margin:0 auto 36px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:820px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#15244f,#101d41);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.card .ic{font-size:26px}.card h3{margin:12px 0 6px;font-size:19px}.card p{margin:0;color:var(--cz);font-size:15px}
+.num{width:38px;height:38px;border-radius:12px;background:var(--or);color:#2a1b03;font-weight:900;display:flex;align-items:center;justify-content:center}
+/* media */
+.media{background:#0e1a3d;border:2px dashed var(--line);border-radius:var(--r);padding:70px 20px;text-align:center;color:var(--cz)}
+/* pricing */
+.planos{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:stretch}
+@media(max-width:820px){.planos{grid-template-columns:1fr}}
+.plano{background:linear-gradient(180deg,#15244f,#101d41);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column}
+.plano.dest{border-color:#3dd584aa;box-shadow:0 0 0 1px #3dd58455,0 20px 50px #0006}
+.price{font-size:40px;font-weight:900;margin:6px 0}
+.price small{font-size:15px;color:var(--cz);font-weight:600}
+.tab{width:100%;border-collapse:collapse;margin:8px 0 18px}
+.tab td{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.tab td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+ul.ck{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:9px}
+ul.ck li{padding-left:28px;position:relative;color:var(--cz);font-size:15px}
+ul.ck li::before{content:"✓";position:absolute;left:0;color:var(--vd);font-weight:900}
+/* faq */
+details{background:#101d41;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:700;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details p{color:var(--cz);margin:10px 0 0;font-size:15px}
+/* final */
+.band{background:radial-gradient(70% 160% at 50% 0,#27409a66,transparent),linear-gradient(180deg,#15244f,#101d41);border:1px solid var(--line);border-radius:22px;padding:48px 24px;text-align:center}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--cz);font-size:14px;text-align:center}
+.disc{color:var(--cz);font-size:13px;max-width:680px;margin:18px auto 0;text-align:center}
+.dom{width:30px;height:56px;border-radius:7px;background:#fbf2e3;position:relative;display:inline-block}
+.dom::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;background:#aaa496}
+</style></head><body>
+
+<nav><div class="wrap">
+<span class="brand"><svg width="22" height="40" viewBox="0 0 40 76"><rect width="40" height="76" rx="7" fill="#fbf2e3"/><path d="M6 38h28" stroke="#aaa496" stroke-width="3"/><g fill="#0d1e62"><circle cx="13" cy="15" r="4"/><circle cx="27" cy="15" r="4"/><circle cx="13" cy="61" r="4"/><circle cx="20" cy="61" r="4"/><circle cx="27" cy="61" r="4"/></g></svg> Parceiro de Dominó</span>
+<span class="sp"></span>
+<span class="links"><a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#faq">Dúvidas</a></span>
+<a class="bt vd sm" href="https://github.com/atlasgestao/domino/releases/latest">Testar grátis</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<span class="tag">10 partidas grátis para começar</span>
+<h1>Pare de perder no dominó.<br><span class="g">Deixe o app jogar por você.</span></h1>
+<p class="lead">O Parceiro de Dominó lê a mesa, calcula a melhor peça e clica sozinho contra o computador do jogo. Você só assiste ganhar.</p>
+<div class="cta">
+<a class="bt vd" href="https://github.com/atlasgestao/domino/releases/latest">Baixar e testar grátis</a>
+<a class="bt lin" href="#planos">Ver planos</a>
+</div>
+<p class="hint">Windows 10 e 11 • sem instalação complicada • comece em 2 minutos</p>
+
+<div class="player">
+  <!-- COMO TROCAR PELO VIDEO REAL:
+       YouTube: troque este bloco .ph por
+         <iframe src="https://www.youtube.com/embed/SEU_ID" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+       Arquivo .mp4: use
+         <video controls poster="capa.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><source src="demo.mp4" type="video/mp4"></video>
+  -->
+  <div class="ph">
+    <button class="play" aria-label="Assistir"><svg viewBox="0 0 24 24" width="30" height="30" fill="#06241a"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="pht">Veja o app funcionando</div>
+    <div class="phs">Vídeo em breve</div>
+  </div>
+</div>
+</div></header>
+
+<section id="como"><div class="wrap">
+<div class="eyebrow">Simples assim</div><h2>Como funciona</h2>
+<p class="ss">Em três passos você já está ganhando no automático.</p>
+<div class="grid g3">
+<div class="card"><div class="num">1</div><h3>Baixe e abra</h3><p>Instale no computador (Windows 10/11) e abra a partida no navegador, como você já joga.</p></div>
+<div class="card"><div class="num">2</div><h3>Teste grátis</h3><p>Comece com 10 partidas grátis. Gostou? Ative o app e recarregue quando quiser.</p></div>
+<div class="card"><div class="num">3</div><h3>Clique em Jogar</h3><p>O app lê a mesa, escolhe a melhor jogada e clica sozinho — partida após partida.</p></div>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<div class="eyebrow">Por que funciona</div><h2>Feito para ganhar</h2>
+<div class="grid g3" style="margin-top:28px">
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Lê a mesa sozinho</h3><p>Reconhece as peças na tela em tempo real, sem você digitar nada.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 1 5 3 3 0 0 0 4 3V3z"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-1 5 3 3 0 0 1-4 3V3z"/></svg></div><h3>Calcula a melhor peça</h3><p>Simula milhares de jogadas e escolhe a que mais aumenta sua chance de vitória.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 14h.01M15 14h.01"/></svg></div><h3>Joga e clica por você</h3><p>Coloca a peça na ponta certa automaticamente, no tempo certo.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#3dd584"/></svg></div><h3>Aprende o rival</h3><p>Percebe o estilo do computador e se adapta a cada mão.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7"/><rect x="11" y="6" width="3" height="12"/><rect x="17" y="14" width="3" height="4"/></svg></div><h3>Mostra o porquê</h3><p>Você vê a chance de vitória e o motivo de cada jogada.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Seu acesso, seu PC</h3><p>Cada código vale no seu computador. Simples e seguro.</p></div>
+</div>
+</div></section>
+
+<section id="video"><div class="wrap">
+<div class="eyebrow">Veja de perto</div><h2>O app em ação</h2>
+<p class="ss">Prints das partidas vencidas (adicione depois).</p>
+<div class="media">Espaço reservado para prints (adicione depois).</div>
+</div></section>
+
+<section id="planos"><div class="wrap">
+<div class="eyebrow">Planos</div><h2>Comece grátis. Recarregue quando quiser.</h2>
+<p class="ss">Sem mensalidade: você paga pelas partidas que o app joga por você.</p>
+<div class="planos">
+<div class="plano dest">
+<div style="color:var(--vd);font-weight:800">Ativação</div>
+<div class="price">R$ 297,99</div>
+<p style="color:var(--cz);margin:0 0 14px">O app + 50 jogadas inclusas. Pagamento único para começar.</p>
+<ul class="ck"><li>Libera o app no seu computador</li><li>50 jogadas já no saldo</li><li>Teste grátis de 10 partidas antes</li></ul>
+<a class="bt vd" href="https://script.google.com/macros/s/AKfycbwz1QZjp2Ez5Y53fTuKO0nKIhvFj-B1YXrGzYe5ppHGUWDo99fp_grs4jrn2y8xqLtKxw/exec" style="margin-top:auto">Ativar agora</a>
+</div>
+<div class="plano">
+<div style="font-weight:800">Recargas</div>
+<div class="price">R$ 0,20 <small>por partida</small></div>
+<table class="tab">
+<tr><td>25 partidas</td><td>R$ 5,00</td></tr>
+<tr><td>50 partidas</td><td>R$ 10,00</td></tr>
+<tr><td>100 partidas</td><td>R$ 20,00</td></tr>
+<tr><td>250 partidas</td><td>R$ 50,00</td></tr>
+<tr><td>500 partidas</td><td>R$ 100,00</td></tr>
+</table>
+<a class="bt lin" href="https://script.google.com/macros/s/AKfycbwz1QZjp2Ez5Y53fTuKO0nKIhvFj-B1YXrGzYe5ppHGUWDo99fp_grs4jrn2y8xqLtKxw/exec" style="margin-top:auto">Comprar recarga</a>
+</div>
+</div>
+<p class="disc">Cada partida em que o app joga desconta uma do seu saldo, ganhando ou perdendo. O app escolhe as melhores jogadas, mas não garante vitória.</p>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:800px">
+<div class="eyebrow">Dúvidas</div><h2>Perguntas frequentes</h2>
+<div style="margin-top:28px">
+<details open><summary>Como funciona o teste grátis?</summary><p>Ao abrir o app, você libera 10 partidas grátis (uma vez por computador) para experimentar antes de comprar.</p></details>
+<details><summary>Preciso instalar algo complicado?</summary><p>Não. É um programa para Windows 10 ou 11: baixa, abre e clica em Jogar. Ele joga na partida que você já abre no navegador.</p></details>
+<details><summary>Como pago?</summary><p>Por Pix, direto na loja. A ativação vem com 50 jogadas; depois você recarrega em pacotes de 25 a 500 partidas.</p></details>
+<details><summary>O app garante que eu ganhe?</summary><p>Ele escolhe as melhores jogadas e aumenta muito suas chances, mas dominó tem sorte — não existe garantia de vitória em toda partida.</p></details>
+<details><summary>O saldo vale em quantos computadores?</summary><p>Cada código é ativado em um computador. Para usar em outro, fale com a gente.</p></details>
+</div>
+</div></section>
+
+<section><div class="wrap"><div class="band">
+<h2 style="margin-bottom:12px">Pronto para parar de perder?</h2>
+<p class="ss" style="margin-bottom:24px">Baixe agora e jogue 10 partidas grátis. Em 2 minutos o app está jogando por você.</p>
+<div class="cta"><a class="bt vd" href="https://github.com/atlasgestao/domino/releases/latest">Baixar e testar grátis</a><a class="bt ou" href="https://script.google.com/macros/s/AKfycbwz1QZjp2Ez5Y53fTuKO0nKIhvFj-B1YXrGzYe5ppHGUWDo99fp_grs4jrn2y8xqLtKxw/exec">Ver planos</a></div>
+</div></div></section>
+
+<footer><div class="wrap">Parceiro de Dominó — um produto da Atlas Construções LTDA (Grupo Atlas Engenharia).</div></footer>
+</body></html>
