@@ -1,513 +1,191 @@
-// CENTRAL DO PARCEIRO DE DOMINÓ — versão 1.0
-// Cole este arquivo inteiro num projeto novo em script.google.com e siga o COMECE AQUI.
-// ATENÇÃO: este arquivo contém a sua chave particular. Não envie a clientes nem publique.
-//
-// O que fica aberto para quem tem o endereço: comprar (loja), consultar o próprio código e a conversa com o app (doPost).
-// O painel só responde com a senha. Funções terminadas em _ não podem ser chamadas de fora.
+<!DOCTYPE html><html lang="pt-BR"><head>
+<meta charset="utf-8"><title>Parceiro de Dominó — ganhe do computador no automático</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="O app que joga dominó por você contra o computador: lê a mesa, calcula a melhor peça e clica sozinho. Baixe e teste grátis com 10 partidas.">
+<meta property="og:title" content="Parceiro de Dominó"><meta property="og:description" content="Ele joga por você e você só assiste ganhar. Teste grátis com 10 partidas.">
+<style>
+:root{--n0:#0b1430;--n1:#13224f;--n2:#20356f;--line:#2b3f7a;--cr:#fbf2e3;--cz:#aab6dc;--vd:#3dd584;--vd2:#2bb76e;--or:#f5be46;--r:16px;--mx:1080px}
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:var(--n0);color:var(--cr);font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit}.wrap{max-width:var(--mx);margin:0 auto;padding:0 20px}
+.bt{appearance:none;border:0;border-radius:12px;padding:15px 26px;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:transform .08s,filter .15s}
+.bt:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.vd{background:linear-gradient(180deg,var(--vd),var(--vd2));color:#06241a;box-shadow:0 8px 24px #3dd58440}
+.ou{background:var(--or);color:#2a1b03}.lin{background:#ffffff0d;color:var(--cr);box-shadow:inset 0 0 0 1.5px var(--line)}
+.sm{font-size:14px;padding:11px 18px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:#0b1430d9;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:64px}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+nav .sp{flex:1}
+nav .links{display:flex;gap:22px;color:var(--cz);font-size:15px}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--cr)}
+@media(max-width:760px){nav .links{display:none}}
+/* hero */
+.hero{position:relative;padding:72px 0 40px;text-align:center}
+.hero::before{content:"";position:absolute;inset:-20% -20% auto -20%;height:620px;background:radial-gradient(60% 60% at 50% 0,#27409a55,transparent 70%);z-index:-1}
+.tag{display:inline-block;background:#3dd58418;color:var(--vd);border:1px solid #3dd58455;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;margin-bottom:20px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 16px;font-weight:900;letter-spacing:-1px}
+h1 .g{background:linear-gradient(90deg,var(--vd),var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--cz);font-size:clamp(17px,2.4vw,21px);max-width:640px;margin:0 auto 28px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.hint{color:var(--cz);font-size:14px;margin-top:14px}
+/* mock */
+.mock{margin:46px auto 0;max-width:760px;background:linear-gradient(180deg,#16254f,#0e1a3d);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 30px 80px #0007}
+.mock .bar{display:flex;gap:7px;margin-bottom:14px}.mock .bar i{width:11px;height:11px;border-radius:50%;background:#ffffff26}
+.board{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:center}
+.mesa{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:#0b1430;border-radius:12px;padding:18px;min-height:150px}
+.pcard{background:var(--n1);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left}
+.pcard b{color:var(--vd)}
+@media(max-width:620px){.board{grid-template-columns:1fr}}
 
-const VERSAO_CENTRAL = '1.0';
-const CHAVE = `-----BEGIN PRIVATE KEY-----
-MIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQCdt+jAT47M3qCl
-OD7YICKQgiWGGFlupKs7ZUX4skI2OgbiEZqEuvpBylh7byPy61Bp6BuWsjyIw94w
-TuXdlPkwR4vkTsVHavVVC9o43lHGSlHtqOKr9sUQwW4LYltbHui/drxjRF9q1BoZ
-0fNSuZ6f0rIkATN8FkPa6PkBTZp35HHRCyMGkKZ1JykEf8yOPhQ7psdPDQ4K4DzY
-lo78FsZxd6kdnVClsPrutT71S23phxIt8VLPpxJNc0KtCLLqCmIo/6NrAuOQFGOL
-M6XYF2iuGcPZzM+d3QNP8mPniy5LQazB7v/Dw36Q0b2utxWFTlcd9IMGibW9uxh8
-UO9PEmF1AgMBAAECggEAI9MXowEfPGFQR58mRTTNbRom2FX1EHkGbQQkt+gTupoF
-ILojaUVIXYPPA+Cbn4y8VAYVKC59qgolkL8HHwT88i66M6aB0KZWqhX6YEL9e6c7
-g1qCfFGd8x+gtaTGgATeFMltYrXv34XklNtX5AFGKuLytFNyhJvRF2smTlm4fcVS
-Ljd0YuU1zHhgwnxgk/tLI7EGCLbGF96EuzsUVO+ABWsCCMl19JfDwdb08hIkjCMM
-6il5CDZSDAqCikQwoRVoShutSVpyX+KfRRLz08eTJolAwpi6zw1buyvgSnSTHIo7
-PlSKcRsAG81470cqTNP9ozQ/Tzm5m7yZcnYpZNUFoQKBgQDdgKPPNPCWX40frh7/
-fwJlBWLSP4BSGj46zOmbc4z6QMjPp8BMH51P9xY1aqak1ea9l1+PVe5miI6D4vFk
-8Af0Jg2QAPWfyzlGpBOkth8HBNJZ5EBnZ3gDPZgP1BR92MC2KscmHrSbZD1CAad/
-54wJIIB+DhCzw0tUHQjCHZcm1QKBgQC2SC5cPmLyBDiUuw1AkOw9jW0ROtImL3Os
-S/Pyx913aPSlBX03mR+D0Pri4c9THxPuvlBTSpzNjh6vZK4iJA5DdQKWO17h5z3U
-ftaOse7Wm6oyijVyh7mpMiKwG+1JqaUELwXAlgqzVdNoTbJysYJXOLZGdSEhFHB1
-3LhIUCzgIQKBgQCSBW/39Wp1d2BNdjgxLsWhWz+eYwZxGaPUl6mZNT/G6lZ3rpry
-lBTc1oLpi/l3yRtn+RaiI4AaUAPDpiSE6kgUB9IBEODcCtkjXJ8mgnlJ4z/YysQ6
-ZteTK1PHe4RWwkGo1eKbmrpthlNr5DNL+pUynx6V+ye/mgta1Bkl/uPaUQKBgQCn
-z3/OsCiLQdONKT8kB8dVS1PznsFFIj5NiocFJXb/rYI8QfdrLe7TfZrbMKOblGrX
-SiHM7E2693HMatXc3HC9LYW6JOJO+oHzlOmV6L1GmXxwlshprgYAfAVvN+aWADXI
-yjlzeS5Ut1ivF4iHCmBCSBWWe9KKD7UQ7KhC+ny1wQKBgQCmhwYJKc0Y92HfMAg9
-MCf0RYjOV8ILazzpP1T7Hx2RjFxGnbBRtkohsweXM/cmndfivrRlEYMGoHlT7+m+
-7jhVOUbbvteZaRm7IjZTXX2XN3dUvs/lnQJ6tQehUcadCoDvyihM3uftLRzdIb+M
-Wtkb4FeEw9SOhjGD2kTh5Y2QIw==
------END PRIVATE KEY-----`;
-const HTML_PAINEL = "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><title>Central<\/title><style>\n:root{--n0:#0e183a;--n1:#182654;--n2:#22346c;--cr:#fbf2e3;--cz:#a9b5da;--vd:#3dd584;--or:#f5be46;--vm:#ff8177;--r:12px}\n*{box-sizing:border-box}html{color-scheme:dark}\nbody{margin:0;background:var(--n0);color:var(--cr);font:16px/1.5 \"Segoe UI\",system-ui,-apple-system,Roboto,sans-serif}\nh1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.2;font-weight:700;text-wrap:balance}h2{font-size:18px;font-weight:650}\n.cz{color:var(--cz)}.pq{font-size:14px}\nbutton,input,select{font:inherit}\nbutton,.bt{appearance:none;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:650;cursor:pointer;background:var(--n2);color:var(--cr);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}\nbutton:hover,.bt:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:default}\n.vd{background:var(--vd);color:#08222b}.ou{background:var(--or);color:#2a1b03}.lin{background:none;box-shadow:inset 0 0 0 1.5px var(--n2)}.per{color:var(--vm)}\n:focus-visible{outline:3px solid var(--or);outline-offset:2px}\nlabel{display:block;font-size:14px;color:var(--cz);margin-bottom:12px}\ninput,select{display:block;width:100%;margin-top:4px;background:var(--n0);color:var(--cr);border:1.5px solid #3a4e8e;border-radius:10px;padding:10px 12px;min-height:44px}\n.erro{color:var(--vm);font-size:15px;min-height:22px}\n.num{font-variant-numeric:tabular-nums}\n[hidden]{display:none!important}\n\nmain{max-width:960px;margin:0 auto;padding:22px 18px 80px}\n#ent{max-width:380px;margin:12vh auto 0;display:grid;gap:8px}\n.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}\nnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid var(--n2);margin-bottom:20px}\nnav button{background:none;color:var(--cz);border-radius:0;border-bottom:3px solid transparent;padding:10px 14px;white-space:nowrap}\nnav button[aria-selected=true]{color:var(--cr);border-color:var(--vd)}\n.sel{background:var(--or);color:#2a1b03;border-radius:99px;padding:0 8px;font-size:13px;line-height:20px;min-width:20px}\n.faixa{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--n2);border-radius:var(--r);overflow:hidden;margin-bottom:22px}\n.faixa div{background:var(--n1);padding:14px 16px}.faixa b{display:block;font-size:24px;line-height:1.2}\n.item{background:var(--n1);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}\n.lh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.lh>div:first-child{min-width:0;overflow-wrap:anywhere}\n.acs{display:flex;gap:8px;flex-wrap:wrap}\n.tag{font-size:13px;border-radius:6px;padding:1px 8px;background:var(--n2);color:var(--cr);font-weight:600;white-space:nowrap}.tag.a{background:var(--or);color:#2a1b03}.tag.b{background:var(--vm);color:#2b0603}\n.det{border-top:1.5px solid var(--n2);margin-top:14px;padding-top:16px;display:grid;gap:16px}\n.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}\n.rap{display:flex;gap:8px;flex-wrap:wrap}.rap button{flex:1 1 60px}\n.tok{font:bold 19px/1.3 ui-monospace,Consolas,monospace;letter-spacing:1px;background:var(--n0);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere;text-align:center}\ntable{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--n2);vertical-align:top}th{color:var(--cz);font-weight:500;font-size:14px}.d{text-align:right}.rol{overflow-x:auto}\n#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cr);color:var(--n0);border-radius:10px;padding:12px 18px;font-weight:600;max-width:min(92vw,560px);box-shadow:0 8px 30px #0008}\n#toast.mau{background:var(--vm)}\n.vaz{color:var(--cz);padding:20px 0}.mono{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--cz)}\nbody.ocup{cursor:progress}body.ocup button{opacity:.6;pointer-events:none}\nsection h2{margin:0 0 12px}section h2:not(:first-child){margin-top:26px}\ndialog{border:0;border-radius:var(--r);background:var(--n1);color:var(--cr);max-width:440px;width:92%;padding:22px}dialog::backdrop{background:#0009}\n<\/style><\/head><body><main>\n<form id=\"ent\"><h1>Central do Parceiro de Dominó<\/h1><p class=\"cz\">Entre com a senha que está na aba “Comece aqui” da sua planilha.<\/p><label>Senha<input id=\"senha\" type=\"password\" autocomplete=\"current-password\"><\/label><p id=\"eerro\" class=\"erro\" role=\"alert\"><\/p><button class=\"vd\">Entrar<\/button><\/form>\n<div id=\"cent\" hidden><div class=\"topo\"><h1>Central do Parceiro de Dominó<\/h1><div class=\"acs\"><button class=\"lin\" id=\"clj\">Copiar link da loja<\/button><button class=\"lin\" id=\"atu\">Atualizar<\/button><\/div><\/div>\n<nav role=\"tablist\" id=\"nav\"><\/nav><section id=\"corpo\"><\/section><\/div>\n<dialog id=\"dlg\"><h2 id=\"dlgt\"><\/h2><div id=\"dlgc\"><\/div><div class=\"acs\" style=\"justify-content:flex-end;margin-top:18px\"><button class=\"vd\" id=\"dlgx\">Fechar<\/button><\/div><\/dialog>\n<div id=\"toast\" role=\"status\" hidden><\/div>\n<\/main><script>\n/*DADOS*/null;\nlet S='',D=null,aba='pedidos',aberto='',busca='',tt;const $=i=>document.getElementById(i);\nconst real=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});\nconst dia=s=>s?new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'nunca';\nconst fone=s=>s?s.replace(/^55(\\d\\d)(\\d+)(\\d{4})$/,'($1) $2-$3'):'sem WhatsApp';\nconst part=n=>n+(Math.abs(n)===1?' partida':' partidas');\nfunction el(t,p,...f){const e=document.createElement(t);for(const k in p||{}){if(k==='on')e.onclick=p[k];else if(k in e&&k!=='list')e[k]=p[k];else e.setAttribute(k,p[k])}e.append(...f.filter(x=>x!=null));return e}\nfunction toast(m,mau){const t=$('toast');t.textContent=m;t.className=mau?'mau':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,mau?6000:3500)}\nfunction copiar(s,m){const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?toast(m||'Copiado.'):toast('Não consegui copiar: '+s,1)}\nconst nomeM=c=>c.apelido||('Computador '+c.curto);\nfunction faz(acao,d,depois){document.body.classList.add('ocup');google.script.run.withFailureHandler(e=>{document.body.classList.remove('ocup');toast('A central não respondeu. Clique em Atualizar antes de repetir.',1)}).withSuccessHandler(r=>{document.body.classList.remove('ocup');if(!r)return toast('Sem resposta. Clique em Atualizar.',1);if(r.sair){$('cent').hidden=true;$('ent').hidden=false}if(r.erro)return toast(r.erro,1);D=r.dados;if(r.msg)toast(r.msg);if(depois)depois(r);pinta()}).painel(S,acao,d||{})}\n$('ent').onsubmit=e=>{e.preventDefault();const b=$('ent').querySelector('button');b.disabled=true;$('eerro').textContent='';const err=m=>{b.disabled=false;$('eerro').textContent=m};google.script.run.withFailureHandler(()=>err('A central não respondeu. Tente de novo.')).withSuccessHandler(r=>{if(!r||r.erro)return err(r?r.erro:'Tente de novo.');b.disabled=false;$('senha').value='';S=r.sessao;D=r.dados;$('ent').hidden=true;$('cent').hidden=false;if(!D.config.pixChave)aba='config';pinta()}).entrarPainel($('senha').value)};\n$('atu').onclick=()=>faz('ver');$('clj').onclick=()=>copiar(D.loja,'Link da loja copiado.');\n$('dlgx').onclick=()=>$('dlg').close();\nfunction mostraToken(titulo,tokens,partidas){const C=$('dlgc');$('dlgt').textContent=titulo;const texto=t=>'Seu token do Parceiro de Dominó ('+part(partidas)+'):\\n\\n'+t+'\\n\\nNo app, clique em \"Resgatar token\" e cole este código.';\nconst filhos=tokens.map(t=>el('div',{style:'margin-bottom:14px'},el('div',{className:'tok'},t),el('div',{className:'acs',style:'margin-top:8px'},el('button',{className:'vd',on:()=>copiar(t,'Token copiado.')},'Copiar token'),el('button',{on:()=>copiar(texto(t),'Mensagem copiada.')},'Copiar mensagem'))));if(tokens.length>1)filhos.push(el('button',{className:'lin',on:()=>copiar(tokens.join('\\n'),'Todos copiados.')},'Copiar todos'));C.replaceChildren(...filhos);$('dlg').showModal()}\nconst zap=(n,m)=>el('a',{className:'bt lin',href:'https://wa.me/'+n+'?text='+encodeURIComponent(m),target:'_blank',rel:'noopener'},'WhatsApp');\nfunction pinta(){const p=D.pedidos.filter(o=>o.estado==='pendente');$('nav').replaceChildren(...[['pedidos','Pedidos',p.length],['maquinas','Computadores',0],['tokens','Tokens',D.novos],['vendas','Vendas',0],['config','Preços e Pix',0]].map(([k,n,q])=>el('button',{role:'tab','aria-selected':aba===k,on:()=>{aba=k;pinta()}},n,q?el('span',{className:'sel num'},q):null)));$('corpo').replaceChildren(...T[aba](p))}\nconst T={\npedidos(p){const f=D.pedidos.filter(o=>o.estado!=='pendente').slice(0,15);return[el('h2',{},'Esperando o seu Pix'),...(p.length?p.map(o=>el('div',{className:'item lh'},el('div',{},el('h3',{},o.nome),el('p',{className:'cz pq num'},'Pedido '+o.numero+', '+dia(o.data)+', '+fone(o.whatsapp)+(o.email?' · '+o.email:'')),el('p',{className:'num'},part(o.partidas)+' por ',el('b',{},real(o.valor)))),el('div',{className:'acs'},el('button',{className:'vd',on:()=>faz('liberar',{numero:o.numero},r=>mostraToken('Token do pedido '+o.numero,[r.extra.token],o.partidas))},D.config.asaasChave?'Liberar à mão':'Pix caiu, gerar token'),el('button',{className:'lin',on:e=>certeza(e.target,'Recusar mesmo?',()=>faz('recusar',{numero:o.numero}))},'Recusar')))):[el('p',{className:'vaz'},D.config.pixChave&&D.pacotes.some(x=>x.preco>0)?'Nenhum pedido esperando. Divulgue o link da loja.':'A loja ainda não vende. Preencha os preços e a chave em “Preços e Pix”.')]),...(f.length?[el('h2',{},'Já decididos'),...f.map(o=>el('div',{className:'item lh pq'},el('div',{className:'num'},o.nome+', '+part(o.partidas)+', '+real(o.valor)+(o.token?' · '+o.token:'')),o.estado==='liberado'?el('button',{className:'lin',on:()=>mostraToken('Token do pedido '+o.numero,[o.token],o.partidas)},'Ver token'):el('span',{className:'tag b'},o.estado)))]:[])]},\nmaquinas(){const lst=el('div'),q=el('input',{type:'search',placeholder:'Procurar por apelido ou código',value:busca,'aria-label':'Procurar computador'});const mostra=()=>{const b=busca.toLowerCase();const r=D.maquinas.filter(c=>!b||(c.apelido+c.maquina).toLowerCase().includes(b));lst.replaceChildren(...(r.length?r.slice(0,100).map(maquina):[el('p',{className:'vaz'},b?'Nada com “'+busca+'”.':'Nenhum computador ainda. Eles aparecem aqui quando alguém resgata um token.')]))};q.oninput=()=>{busca=q.value;mostra()};mostra();return[el('p',{className:'cz pq',style:'margin-bottom:12px'},'Cada linha é um computador que já usou o app. O saldo fica aqui, não no computador.'),el('div',{style:'margin-bottom:14px'},q),lst]},\ntokens(){const n=el('input',{type:'number',value:10,min:1}),q=el('input',{type:'number',value:1,min:1,max:50}),v=el('input',{inputMode:'decimal',placeholder:'0 se for cortesia'}),o=el('input',{maxLength:60,placeholder:'ex.: promoção'});\nconst ger=el('div',{className:'item'},el('h3',{style:'margin-bottom:12px'},'Gerar tokens avulsos'),el('div',{className:'gr'},el('label',{},'Partidas em cada token',n),el('label',{},'Quantos tokens',q),el('label',{},'Valor de cada (R$)',v),el('label',{},'Anotação',o)),el('button',{className:'vd',on:()=>faz('gerar',{partidas:n.value,quantos:q.value,valor:v.value,obs:o.value},r=>mostraToken('Tokens criados',r.extra.tokens,r.extra.partidas))},'Gerar'));\nconst ts=D.tokens.filter(t=>t.estado==='novo');return[ger,el('h2',{},'Tokens ainda não usados ('+ts.length+')'),...(ts.length?ts.slice(0,60).map(t=>el('div',{className:'item lh'},el('div',{},el('div',{className:'mono',style:'font-size:16px;color:var(--cr)'},t.token),el('p',{className:'cz pq'},part(t.partidas)+' · '+t.origem+' · '+dia(t.criado))),el('div',{className:'acs'},el('button',{on:()=>mostraToken('Token',[t.token],t.partidas)},'Enviar'),el('button',{className:'lin per',on:e=>certeza(e.target,'Cancelar este token?',()=>faz('cancelarToken',{token:t.token}))},'Cancelar')))):[el('p',{className:'vaz'},'Nenhum token esperando. Gere acima ou libere um pedido.')]),...(D.tokens.some(t=>t.estado!=='novo')?[el('h2',{},'Histórico'),el('div',{className:'rol'},el('table',{},el('thead',{},el('tr',{},...['Token','Partidas','Estado','Computador','Quando'].map(x=>el('th',{},x)))),el('tbody',{},...D.tokens.filter(t=>t.estado!=='novo').slice(0,80).map(t=>el('tr',{},el('td',{className:'mono'},t.token),el('td',{className:'num'},t.partidas),el('td',{},el('span',{className:'tag'+(t.estado==='cancelado'?' b':'')},t.estado)),el('td',{className:'mono'},t.maquina?t.maquina.slice(0,6):'—'),el('td',{className:'num'},dia(t.usadoEm)))))))]:[])]},\nvendas(){const jog=D.maquinas.reduce((s,c)=>s+c.usadas,0),r=(b,t)=>el('div',{},el('b',{className:'num'},b),el('span',{className:'cz pq'},t));return[el('div',{className:'faixa'},r(real(D.mes.valor),'recebido neste mês'),r(D.mes.partidas,'partidas vendidas no mês'),r(D.maquinas.length,'computadores ativos'),r(jog,'partidas já jogadas')),el('p',{className:'cz pq',style:'margin:14px 0'},'Movimentos (tokens resgatados, ajustes e cortesias):'),D.maquinas.length?el('div',{className:'rol'},el('table',{},el('thead',{},el('tr',{},...['Computador','Saldo','Resgatadas','Jogadas','Última'].map(x=>el('th',{},x)))),el('tbody',{},...D.maquinas.map(c=>el('tr',{},el('td',{},nomeM(c)),el('td',{className:'num'},c.ilimitado?'livre':c.saldo),el('td',{className:'num'},c.resgatadas),el('td',{className:'num'},c.usadas),el('td',{className:'num pq'},dia(c.ultimoUso))))))):el('p',{className:'vaz'},'As vendas aparecem aqui quando alguém resgatar um token.')]},\nconfig(){const g=D.config,pr={};const i=(k,p)=>{const e=el('input',Object.assign({value:g[k]||''},p));e.dataset.k=k;return e};const tipo=el('select',{},...[['aleatoria','Aleatória'],['celular','Celular'],['email','E-mail'],['cpf','CPF'],['cnpj','CNPJ']].map(([v,t])=>el('option',{value:v,selected:g.pixTipo===v},t)));tipo.dataset.k='pixTipo';const amb=el('select',{},...[['producao','Produção (dinheiro de verdade)'],['sandbox','Teste (sandbox)']].map(([v,t])=>el('option',{value:v,selected:(g.asaasAmbiente||'producao')===v},t)));amb.dataset.k='asaasAmbiente';\nconst f=el('form',{},\nel('h2',{},'Ativação (app pago + jogadas)'),el('p',{className:'cz pq',style:'margin:-6px 0 12px'},'O primeiro código que a pessoa compra. Vem com estas jogadas e custa mais caro; depois ela recarrega pelos pacotes abaixo.'),el('div',{className:'gr'},el('label',{},'Jogadas na ativação',i('ativacaoPartidas',{type:'number',min:1})),el('label',{},'Preço da ativação no Pix (R$)',i('ativacaoPreco',{inputMode:'decimal',placeholder:'em branco: não vende'})),el('label',{},'Preço total no cartão (R$)',i('ativacaoCartao',{inputMode:'decimal',placeholder:'em branco: sem cartão'})),el('label',{},'Parcelas no cartão',i('ativacaoParcelas',{type:'number',min:1,max:21}))),\nel('h2',{},'Recargas'),el('div',{className:'gr'},...D.pacotes.map(p=>el('label',{},part(p.partidas)+' (R$)',pr[p.partidas]=el('input',{inputMode:'decimal',value:p.preco?p.preco.toFixed(2).replace('.',','):'',placeholder:'não vende'})))),\nel('h2',{},'Onde você recebe'),el('div',{className:'gr'},el('label',{},'Tipo da chave Pix',tipo),el('label',{},'Chave Pix',i('pixChave')),el('label',{},'Nome de quem recebe',i('pixNome',{maxLength:25})),el('label',{},'Cidade',i('pixCidade',{maxLength:15}))),\nel('h2',{},'Cobrança automática (Asaas) — opcional'),el('p',{className:'cz pq',style:'margin:-6px 0 12px'},'Com a chave preenchida, a loja cobra pelo Asaas e o token sai sozinho (e-mail e tela) quando o Pix cair. Em branco, você libera à mão em “Pedidos”.'),el('div',{className:'gr'},el('label',{},'Chave de API do Asaas',i('asaasChave',{placeholder:'cole aqui quando tiver'})),el('label',{},'Segredo do webhook',i('asaasWebhook',{placeholder:'invente uma palavra'})),el('label',{},'Ambiente',amb)),\nel('h2',{},'Contato e download'),el('div',{className:'gr'},el('label',{},'Seu WhatsApp, com DDD',i('whatsapp',{type:'tel'})),el('label',{},'Link para baixar o app',i('download',{placeholder:'https://'}))),el('label',{},'Endereço da central (só preencha se os links saírem errados)',i('endereco',{placeholder:D.loja})),\nel('button',{className:'vd'},'Salvar'));f.onsubmit=e=>{e.preventDefault();const c={},q={};f.querySelectorAll('[data-k]').forEach(x=>c[x.dataset.k]=x.value.trim());for(const k in pr)q[k]=pr[k].value;faz('config',{config:c,precos:q})};return[f]}};\nfunction certeza(b,t,f){if(b.dataset.ok){f();return}b.dataset.ok=1;const a=b.textContent;b.textContent=t;b.classList.add('per');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=a;b.classList.remove('per')}},3500)}\nfunction maquina(c){const ab=aberto===c.maquina,st=c.estado==='bloqueado'?el('span',{className:'tag b'},'bloqueado'):c.ilimitado?el('span',{className:'tag a'},'sem limite'):null;\nconst e=el('div',{className:'item'},el('div',{className:'lh'},el('div',{},el('h3',{},nomeM(c)+' ',st),el('p',{className:'cz pq mono'},c.curto+(c.versao?' · app '+c.versao:'')+' · '+dia(c.ultimoUso))),el('div',{className:'acs',style:'align-items:center'},el('b',{className:'num',style:'font-size:20px'},c.ilimitado?'Livre':part(c.saldo)),el('button',{'aria-expanded':ab,on:()=>{aberto=ab?'':c.maquina;pinta()}},ab?'Fechar':'Gerenciar'))));\nif(!ab)return e;const n=el('input',{type:'number',value:10}),v=el('input',{inputMode:'decimal',placeholder:'0 se for cortesia'}),ap=el('input',{value:c.apelido,maxLength:40,placeholder:'ex.: João'}),ob=el('input',{value:c.obs,maxLength:200});\ne.append(el('div',{className:'det'},el('p',{className:'cz pq'},'Resgatou '+c.resgatadas+' partidas, jogou '+c.usadas+'.'),\nel('div',{},el('div',{className:'rap',style:'margin-bottom:12px'},...D.pacotes.map(p=>el('button',{type:'button',on:()=>{n.value=p.partidas;v.value=p.preco?p.preco.toFixed(2).replace('.',','):''}},'+'+p.partidas))),el('div',{className:'gr'},el('label',{},'Partidas (use − para tirar)',n),el('label',{},'Valor recebido',v)),el('button',{on:()=>faz('somar',{maquina:c.maquina,partidas:n.value,valor:v.value})},'Lançar no saldo')),\nel('div',{},el('div',{className:'gr'},el('label',{},'Apelido',ap),el('label',{},'Anotação',ob)),el('button',{on:()=>faz('apelidar',{maquina:c.maquina,apelido:ap.value,obs:ob.value})},'Salvar')),\nel('div',{className:'acs'},el('button',{className:'lin',on:b=>certeza(b.target,c.ilimitado?'Voltar ao saldo?':'Liberar sem limite?',()=>faz('ilimitado',{maquina:c.maquina,sim:!c.ilimitado}))},c.ilimitado?'Voltar a usar saldo':'Deixar sem limite'),el('button',{className:'lin'+(c.estado==='bloqueado'?'':' per'),on:b=>c.estado==='bloqueado'?faz('estado',{maquina:c.maquina,bloquear:false}):certeza(b.target,'Bloquear mesmo?',()=>faz('estado',{maquina:c.maquina,bloquear:true}))},c.estado==='bloqueado'?'Desbloquear':'Bloquear'))));return e}\n<\/script><\/body><\/html>\n";
-const HTML_LOJA = "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><title>Parceiro de Dominó<\/title><style>\n:root{--n0:#0e183a;--n1:#182654;--n2:#22346c;--cr:#fbf2e3;--cz:#a9b5da;--vd:#3dd584;--or:#f5be46;--vm:#ff8177;--r:12px}\n*{box-sizing:border-box}html{color-scheme:dark}\nbody{margin:0;background:var(--n0);color:var(--cr);font:16px/1.5 \"Segoe UI\",system-ui,-apple-system,Roboto,sans-serif}\nh1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.2;font-weight:700;text-wrap:balance}h2{font-size:18px;font-weight:650}\n.cz{color:var(--cz)}.pq{font-size:14px}\nbutton,input,select{font:inherit}\nbutton,.bt{appearance:none;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:650;cursor:pointer;background:var(--n2);color:var(--cr);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}\nbutton:hover,.bt:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:default}\n.vd{background:var(--vd);color:#08222b}.ou{background:var(--or);color:#2a1b03}.lin{background:none;box-shadow:inset 0 0 0 1.5px var(--n2)}.per{color:var(--vm)}\n:focus-visible{outline:3px solid var(--or);outline-offset:2px}\nlabel{display:block;font-size:14px;color:var(--cz);margin-bottom:12px}\ninput,select{display:block;width:100%;margin-top:4px;background:var(--n0);color:var(--cr);border:1.5px solid #3a4e8e;border-radius:10px;padding:10px 12px;min-height:44px}\n.erro{color:var(--vm);font-size:15px;min-height:22px}\n.num{font-variant-numeric:tabular-nums}\n[hidden]{display:none!important}\n\nmain{max-width:520px;margin:0 auto;padding:28px 18px 56px;display:grid;gap:22px}\n.marca{display:flex;gap:14px;align-items:center}.marca svg{flex:none}\n.pac{display:grid;gap:8px;border:0;padding:0;margin:0}.pac legend{padding:0;margin-bottom:10px;font-weight:650;font-size:18px}\n.op{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;background:var(--n1);border-radius:var(--r);padding:14px 16px;margin:0;color:var(--cr);font-size:17px;cursor:pointer;border:2px solid transparent}\n.op:has(:checked){border-color:var(--vd)}.op input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--vd)}\n.op small{display:block;color:var(--cz);font-size:13.5px}.op strong{font-size:18px}\n.pago{background:var(--n1);border-radius:var(--r);padding:20px 18px;display:grid;gap:16px}\n.qr{background:#fff;border-radius:10px;padding:12px;width:220px;margin:0 auto}.qr svg{display:block;width:100%;height:auto}\n.cod{background:var(--n0);border-radius:10px;padding:10px 12px;font:13px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;max-height:84px;overflow:auto}\nol{margin:0;padding-left:22px;display:grid;gap:10px}.larga{width:100%}\n.passo{background:var(--n1);border-radius:var(--r);padding:16px 18px}\n<\/style><\/head><body><main>\n<header class=\"marca\"><svg width=\"40\" height=\"76\" viewBox=\"0 0 40 76\" aria-hidden=\"true\"><rect width=\"40\" height=\"76\" rx=\"7\" fill=\"#fbf2e3\"/><path d=\"M6 38h28\" stroke=\"#aaa496\" stroke-width=\"2\"/><circle cx=\"20\" cy=\"38\" r=\"3\" fill=\"#c8983c\"/><g fill=\"#0d1e62\"><circle cx=\"11\" cy=\"10\" r=\"3.6\"/><circle cx=\"29\" cy=\"28\" r=\"3.6\"/><circle cx=\"20\" cy=\"19\" r=\"3.6\"/><circle cx=\"11\" cy=\"48\" r=\"3.6\"/><circle cx=\"29\" cy=\"48\" r=\"3.6\"/><circle cx=\"11\" cy=\"66\" r=\"3.6\"/><circle cx=\"29\" cy=\"66\" r=\"3.6\"/><\/g><\/svg>\n<div><h1>Parceiro de Dominó<\/h1><p class=\"cz\">Ele lê a mesa, escolhe a peça e joga por você contra o computador do jogo.<\/p><\/div><\/header>\n<section class=\"passo\"><h2>Como funciona<\/h2><ol><li>Escolha um pacote e pague pelo Pix.<\/li><li>Você recebe um <b>token<\/b> (um código de uso único).<\/li><li>No app, clique em <b>Resgatar token<\/b> e cole o código. As partidas entram naquele computador.<\/li><\/ol><\/section>\n<p id=\"aviso\" class=\"erro\" hidden><\/p>\n<form id=\"f\" hidden novalidate>\n<fieldset class=\"pac\"><legend>Quantas partidas você quer?<\/legend><div id=\"ops\" class=\"pac\"><\/div><\/fieldset>\n<div style=\"margin-top:20px\"><label>Seu nome<input id=\"nome\" autocomplete=\"name\" maxlength=\"60\"><\/label><label>WhatsApp com DDD<input id=\"zap\" type=\"tel\" inputmode=\"tel\" autocomplete=\"tel-national\" placeholder=\"(75) 90000-0000\"><\/label><label id=\"lemail\" hidden>E-mail (o token chega aqui)<input id=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\"><\/label><label id=\"lcpf\" hidden>CPF<input id=\"cpf\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"000.000.000-00\"><\/label><\/div>\n<p id=\"erro\" class=\"erro\" role=\"alert\"><\/p>\n<button class=\"vd larga\" id=\"gera\">Gerar o Pix<\/button><button type=\"button\" class=\"lin larga\" id=\"geracard\" hidden style=\"margin-top:10px\">Pagar no cartão<\/button>\n<p class=\"cz pq\" style=\"margin-top:14px\">Cada partida em que o app joga desconta uma do saldo daquele computador, ganhando ou perdendo. O app escolhe as melhores jogadas, mas não garante vitória. Funciona em Windows 10 ou 11.<\/p><\/form>\n<section id=\"pg\" class=\"pago\" hidden><h2 id=\"pgt\"><\/h2><div id=\"pixbox\"><div class=\"qr\" id=\"qr\"><\/div><p class=\"cz pq\" style=\"text-align:center\">Aponte a câmera do app do seu banco, ou copie o código:<\/p><div class=\"cod\" id=\"pix\"><\/div><button class=\"vd\" id=\"cpix\">Copiar código Pix<\/button><\/div><div id=\"cardbox\" hidden><\/div><p class=\"pq cz\" id=\"rec\"><\/p>\n<div id=\"espera\"><\/div><h2>Depois de pagar<\/h2><ol id=\"passos\"><\/ol><p class=\"cz pq\">Guarde o número do pedido: <b id=\"np\"><\/b>.<\/p><\/section>\n<\/main><script>\n/* qrcode-generator (c) Kazuhiko Arase, licença MIT */\nvar qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h=null,i=[],v={},_=function(a,f){r=n*4+17,t=(function(e){for(var u=new Array(e),o=0;o<e;o+=1){u[o]=new Array(e);for(var d=0;d<e;d+=1)u[o][d]=null}return u})(r),B(0,0),B(r-7,0),B(0,r-7),E(),T(),m(a,f),n>=7&&N(a),h==null&&(h=nr(n,s,i)),U(h,f)},B=function(a,f){for(var e=-1;e<=7;e+=1)if(!(a+e<=-1||r<=a+e))for(var u=-1;u<=7;u+=1)f+u<=-1||r<=f+u||(0<=e&&e<=6&&(u==0||u==6)||0<=u&&u<=6&&(e==0||e==6)||2<=e&&e<=4&&2<=u&&u<=4?t[a+e][f+u]=!0:t[a+e][f+u]=!1)},y=function(){for(var a=0,f=0,e=0;e<8;e+=1){_(!0,e);var u=k.getLostPoint(v);(e==0||a>u)&&(a=u,f=e)}return f},T=function(){for(var a=8;a<r-8;a+=1)t[a][6]==null&&(t[a][6]=a%2==0);for(var f=8;f<r-8;f+=1)t[6][f]==null&&(t[6][f]=f%2==0)},E=function(){for(var a=k.getPatternPosition(n),f=0;f<a.length;f+=1)for(var e=0;e<a.length;e+=1){var u=a[f],o=a[e];if(t[u][o]==null)for(var d=-2;d<=2;d+=1)for(var c=-2;c<=2;c+=1)d==-2||d==2||c==-2||c==2||d==0&&c==0?t[u+d][o+c]=!0:t[u+d][o+c]=!1}},N=function(a){for(var f=k.getBCHTypeNumber(n),e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[Math.floor(e/3)][e%3+r-8-3]=u}for(var e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[e%3+r-8-3][Math.floor(e/3)]=u}},m=function(a,f){for(var e=s<<3|f,u=k.getBCHTypeInfo(e),o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<6?t[o][8]=d:o<8?t[o+1][8]=d:t[r-15+o][8]=d}for(var o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<8?t[8][r-o-1]=d:o<9?t[8][15-o-1+1]=d:t[8][15-o-1]=d}t[r-8][8]=!a},U=function(a,f){for(var e=-1,u=r-1,o=7,d=0,c=k.getMaskFunction(f),p=r-1;p>0;p-=2)for(p==6&&(p-=1);;){for(var b=0;b<2;b+=1)if(t[u][p-b]==null){var C=!1;d<a.length&&(C=(a[d]>>>o&1)==1);var A=c(u,p-b);A&&(C=!C),t[u][p-b]=C,o-=1,o==-1&&(d+=1,o=7)}if(u+=e,u<0||r<=u){u-=e,e=-e;break}}},H=function(a,f){for(var e=0,u=0,o=0,d=new Array(f.length),c=new Array(f.length),p=0;p<f.length;p+=1){var b=f[p].dataCount,C=f[p].totalCount-b;u=Math.max(u,b),o=Math.max(o,C),d[p]=new Array(b);for(var A=0;A<d[p].length;A+=1)d[p][A]=255&a.getBuffer()[A+e];e+=b;var R=k.getErrorCorrectPolynomial(C),I=K(d[p],R.getLength()-1),S=I.mod(R);c[p]=new Array(R.getLength()-1);for(var A=0;A<c[p].length;A+=1){var X=A+S.getLength()-c[p].length;c[p][A]=X>=0?S.getAt(X):0}}for(var Z=0,A=0;A<f.length;A+=1)Z+=f[A].totalCount;for(var J=new Array(Z),Q=0,A=0;A<u;A+=1)for(var p=0;p<f.length;p+=1)A<d[p].length&&(J[Q]=d[p][A],Q+=1);for(var A=0;A<o;A+=1)for(var p=0;p<f.length;p+=1)A<c[p].length&&(J[Q]=c[p][A],Q+=1);return J},nr=function(a,f,e){for(var u=Y.getRSBlocks(a,f),o=G(),d=0;d<e.length;d+=1){var c=e[d];o.put(c.getMode(),4),o.put(c.getLength(),k.getLengthInBits(c.getMode(),a)),c.write(o)}for(var p=0,d=0;d<u.length;d+=1)p+=u[d].dataCount;if(o.getLengthInBits()>p*8)throw\"code length overflow. (\"+o.getLengthInBits()+\">\"+p*8+\")\";for(o.getLengthInBits()+4<=p*8&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=p*8||(o.put(g,8),o.getLengthInBits()>=p*8));)o.put(l,8);return H(o,u)};v.addData=function(a,f){f=f||\"Byte\";var e=null;switch(f){case\"Numeric\":e=$(a);break;case\"Alphanumeric\":e=W(a);break;case\"Byte\":e=V(a);break;case\"Kanji\":e=q(a);break;default:throw\"mode:\"+f}i.push(e),h=null},v.isDark=function(a,f){if(a<0||r<=a||f<0||r<=f)throw a+\",\"+f;return t[a][f]},v.getModuleCount=function(){return r},v.make=function(){if(n<1){for(var a=1;a<40;a++){for(var f=Y.getRSBlocks(a,s),e=G(),u=0;u<i.length;u++){var o=i[u];e.put(o.getMode(),4),e.put(o.getLength(),k.getLengthInBits(o.getMode(),a)),o.write(e)}for(var d=0,u=0;u<f.length;u++)d+=f[u].dataCount;if(e.getLengthInBits()<=d*8)break}n=a}_(!1,y())},v.createTableTag=function(a,f){a=a||2,f=typeof f==\"undefined\"?a*4:f;var e=\"\";e+='<table style=\"',e+=\" border-width: 0px; border-style: none;\",e+=\" border-collapse: collapse;\",e+=\" padding: 0px; margin: \"+f+\"px;\",e+='\">',e+=\"<tbody>\";for(var u=0;u<v.getModuleCount();u+=1){e+=\"<tr>\";for(var o=0;o<v.getModuleCount();o+=1)e+='<td style=\"',e+=\" border-width: 0px; border-style: none;\",e+=\" border-collapse: collapse;\",e+=\" padding: 0px; margin: 0px;\",e+=\" width: \"+a+\"px;\",e+=\" height: \"+a+\"px;\",e+=\" background-color: \",e+=v.isDark(u,o)?\"#000000\":\"#ffffff\",e+=\";\",e+='\"/>';e+=\"<\/tr>\"}return e+=\"<\/tbody>\",e+=\"<\/table>\",e},v.createSvgTag=function(a,f,e,u){var o={};typeof arguments[0]==\"object\"&&(o=arguments[0],a=o.cellSize,f=o.margin,e=o.alt,u=o.title),a=a||2,f=typeof f==\"undefined\"?a*4:f,e=typeof e==\"string\"?{text:e}:e||{},e.text=e.text||null,e.id=e.text?e.id||\"qrcode-description\":null,u=typeof u==\"string\"?{text:u}:u||{},u.text=u.text||null,u.id=u.text?u.id||\"qrcode-title\":null;var d=v.getModuleCount()*a+f*2,c,p,b,C,A=\"\",R;for(R=\"l\"+a+\",0 0,\"+a+\" -\"+a+\",0 0,-\"+a+\"z \",A+='<svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\"',A+=o.scalable?\"\":' width=\"'+d+'px\" height=\"'+d+'px\"',A+=' viewBox=\"0 0 '+d+\" \"+d+'\" ',A+=' preserveAspectRatio=\"xMinYMin meet\"',A+=u.text||e.text?' role=\"img\" aria-labelledby=\"'+F([u.id,e.id].join(\" \").trim())+'\"':\"\",A+=\">\",A+=u.text?'<title id=\"'+F(u.id)+'\">'+F(u.text)+\"<\/title>\":\"\",A+=e.text?'<description id=\"'+F(e.id)+'\">'+F(e.text)+\"<\/description>\":\"\",A+='<rect width=\"100%\" height=\"100%\" fill=\"white\" cx=\"0\" cy=\"0\"/>',A+='<path d=\"',b=0;b<v.getModuleCount();b+=1)for(C=b*a+f,c=0;c<v.getModuleCount();c+=1)v.isDark(b,c)&&(p=c*a+f,A+=\"M\"+p+\",\"+C+R);return A+='\" stroke=\"transparent\" fill=\"black\"/>',A+=\"<\/svg>\",A},v.createDataURL=function(a,f){a=a||2,f=typeof f==\"undefined\"?a*4:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f;return er(e,e,function(d,c){if(u<=d&&d<o&&u<=c&&c<o){var p=Math.floor((d-u)/a),b=Math.floor((c-u)/a);return v.isDark(b,p)?0:1}else return 1})},v.createImgTag=function(a,f,e){a=a||2,f=typeof f==\"undefined\"?a*4:f;var u=v.getModuleCount()*a+f*2,o=\"\";return o+=\"<img\",o+=' src=\"',o+=v.createDataURL(a,f),o+='\"',o+=' width=\"',o+=u,o+='\"',o+=' height=\"',o+=u,o+='\"',e&&(o+=' alt=\"',o+=F(e),o+='\"'),o+=\"/>\",o};var F=function(a){for(var f=\"\",e=0;e<a.length;e+=1){var u=a.charAt(e);switch(u){case\"<\":f+=\"&lt;\";break;case\">\":f+=\"&gt;\";break;case\"&\":f+=\"&amp;\";break;case'\"':f+=\"&quot;\";break;default:f+=u;break}}return f},ar=function(a){var f=1;a=typeof a==\"undefined\"?f*2:a;var e=v.getModuleCount()*f+a*2,u=a,o=e-a,d,c,p,b,C,A={\"\\u2588\\u2588\":\"\\u2588\",\"\\u2588 \":\"\\u2580\",\" \\u2588\":\"\\u2584\",\"  \":\" \"},R={\"\\u2588\\u2588\":\"\\u2580\",\"\\u2588 \":\"\\u2580\",\" \\u2588\":\" \",\"  \":\" \"},I=\"\";for(d=0;d<e;d+=2){for(p=Math.floor((d-u)/f),b=Math.floor((d+1-u)/f),c=0;c<e;c+=1)C=\"\\u2588\",u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/f))&&(C=\" \"),u<=c&&c<o&&u<=d+1&&d+1<o&&v.isDark(b,Math.floor((c-u)/f))?C+=\" \":C+=\"\\u2588\",I+=a<1&&d+1>=o?R[C]:A[C];I+=`\n`}return e%2&&a>0?I.substring(0,I.length-e-1)+Array(e+1).join(\"\\u2580\"):I.substring(0,I.length-1)};return v.createASCII=function(a,f){if(a=a||1,a<2)return ar(f);a-=1,f=typeof f==\"undefined\"?a*2:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f,d,c,p,b,C=Array(a+1).join(\"\\u2588\\u2588\"),A=Array(a+1).join(\"  \"),R=\"\",I=\"\";for(d=0;d<e;d+=1){for(p=Math.floor((d-u)/a),I=\"\",c=0;c<e;c+=1)b=1,u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/a))&&(b=0),I+=b?C:A;for(p=0;p<a;p+=1)R+=I+`\n`}return R.substring(0,R.length-1)},v.renderTo2dContext=function(a,f){f=f||2;for(var e=v.getModuleCount(),u=0;u<e;u++)for(var o=0;o<e;o++)a.fillStyle=v.isDark(u,o)?\"black\":\"white\",a.fillRect(o*f,u*f,f,f)},v};P.stringToBytesFuncs={default:function(x){for(var w=[],g=0;g<x.length;g+=1){var l=x.charCodeAt(g);w.push(l&255)}return w}},P.stringToBytes=P.stringToBytesFuncs.default,P.createStringToBytes=function(x,w){var g=(function(){for(var n=rr(x),s=function(){var T=n.read();if(T==-1)throw\"eof\";return T},t=0,r={};;){var h=n.read();if(h==-1)break;var i=s(),v=s(),_=s(),B=String.fromCharCode(h<<8|i),y=v<<8|_;r[B]=y,t+=1}if(t!=w)throw t+\" != \"+w;return r})(),l=63;return function(n){for(var s=[],t=0;t<n.length;t+=1){var r=n.charCodeAt(t);if(r<128)s.push(r);else{var h=g[n.charAt(t)];typeof h==\"number\"?(h&255)==h?s.push(h):(s.push(h>>>8),s.push(h&255)):s.push(l)}}return s}};var D={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},O={L:1,M:0,Q:3,H:2},L={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},k=(function(){var x=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],w=1335,g=7973,l=21522,n={},s=function(t){for(var r=0;t!=0;)r+=1,t>>>=1;return r};return n.getBCHTypeInfo=function(t){for(var r=t<<10;s(r)-s(w)>=0;)r^=w<<s(r)-s(w);return(t<<10|r)^l},n.getBCHTypeNumber=function(t){for(var r=t<<12;s(r)-s(g)>=0;)r^=g<<s(r)-s(g);return t<<12|r},n.getPatternPosition=function(t){return x[t-1]},n.getMaskFunction=function(t){switch(t){case L.PATTERN000:return function(r,h){return(r+h)%2==0};case L.PATTERN001:return function(r,h){return r%2==0};case L.PATTERN010:return function(r,h){return h%3==0};case L.PATTERN011:return function(r,h){return(r+h)%3==0};case L.PATTERN100:return function(r,h){return(Math.floor(r/2)+Math.floor(h/3))%2==0};case L.PATTERN101:return function(r,h){return r*h%2+r*h%3==0};case L.PATTERN110:return function(r,h){return(r*h%2+r*h%3)%2==0};case L.PATTERN111:return function(r,h){return(r*h%3+(r+h)%2)%2==0};default:throw\"bad maskPattern:\"+t}},n.getErrorCorrectPolynomial=function(t){for(var r=K([1],0),h=0;h<t;h+=1)r=r.multiply(K([1,M.gexp(h)],0));return r},n.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case D.MODE_NUMBER:return 10;case D.MODE_ALPHA_NUM:return 9;case D.MODE_8BIT_BYTE:return 8;case D.MODE_KANJI:return 8;default:throw\"mode:\"+t}else if(r<27)switch(t){case D.MODE_NUMBER:return 12;case D.MODE_ALPHA_NUM:return 11;case D.MODE_8BIT_BYTE:return 16;case D.MODE_KANJI:return 10;default:throw\"mode:\"+t}else if(r<41)switch(t){case D.MODE_NUMBER:return 14;case D.MODE_ALPHA_NUM:return 13;case D.MODE_8BIT_BYTE:return 16;case D.MODE_KANJI:return 12;default:throw\"mode:\"+t}else throw\"type:\"+r},n.getLostPoint=function(t){for(var r=t.getModuleCount(),h=0,i=0;i<r;i+=1)for(var v=0;v<r;v+=1){for(var _=0,B=t.isDark(i,v),y=-1;y<=1;y+=1)if(!(i+y<0||r<=i+y))for(var T=-1;T<=1;T+=1)v+T<0||r<=v+T||y==0&&T==0||B==t.isDark(i+y,v+T)&&(_+=1);_>5&&(h+=3+_-5)}for(var i=0;i<r-1;i+=1)for(var v=0;v<r-1;v+=1){var E=0;t.isDark(i,v)&&(E+=1),t.isDark(i+1,v)&&(E+=1),t.isDark(i,v+1)&&(E+=1),t.isDark(i+1,v+1)&&(E+=1),(E==0||E==4)&&(h+=3)}for(var i=0;i<r;i+=1)for(var v=0;v<r-6;v+=1)t.isDark(i,v)&&!t.isDark(i,v+1)&&t.isDark(i,v+2)&&t.isDark(i,v+3)&&t.isDark(i,v+4)&&!t.isDark(i,v+5)&&t.isDark(i,v+6)&&(h+=40);for(var v=0;v<r;v+=1)for(var i=0;i<r-6;i+=1)t.isDark(i,v)&&!t.isDark(i+1,v)&&t.isDark(i+2,v)&&t.isDark(i+3,v)&&t.isDark(i+4,v)&&!t.isDark(i+5,v)&&t.isDark(i+6,v)&&(h+=40);for(var N=0,v=0;v<r;v+=1)for(var i=0;i<r;i+=1)t.isDark(i,v)&&(N+=1);var m=Math.abs(100*N/r/r-50)/5;return h+=m*10,h},n})(),M=(function(){for(var x=new Array(256),w=new Array(256),g=0;g<8;g+=1)x[g]=1<<g;for(var g=8;g<256;g+=1)x[g]=x[g-4]^x[g-5]^x[g-6]^x[g-8];for(var g=0;g<255;g+=1)w[x[g]]=g;var l={};return l.glog=function(n){if(n<1)throw\"glog(\"+n+\")\";return w[n]},l.gexp=function(n){for(;n<0;)n+=255;for(;n>=256;)n-=255;return x[n]},l})();function K(x,w){if(typeof x.length==\"undefined\")throw x.length+\"/\"+w;var g=(function(){for(var n=0;n<x.length&&x[n]==0;)n+=1;for(var s=new Array(x.length-n+w),t=0;t<x.length-n;t+=1)s[t]=x[t+n];return s})(),l={};return l.getAt=function(n){return g[n]},l.getLength=function(){return g.length},l.multiply=function(n){for(var s=new Array(l.getLength()+n.getLength()-1),t=0;t<l.getLength();t+=1)for(var r=0;r<n.getLength();r+=1)s[t+r]^=M.gexp(M.glog(l.getAt(t))+M.glog(n.getAt(r)));return K(s,0)},l.mod=function(n){if(l.getLength()-n.getLength()<0)return l;for(var s=M.glog(l.getAt(0))-M.glog(n.getAt(0)),t=new Array(l.getLength()),r=0;r<l.getLength();r+=1)t[r]=l.getAt(r);for(var r=0;r<n.getLength();r+=1)t[r]^=M.gexp(M.glog(n.getAt(r))+s);return K(t,0).mod(n)},l}var Y=(function(){var x=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],w=function(n,s){var t={};return t.totalCount=n,t.dataCount=s,t},g={},l=function(n,s){switch(s){case O.L:return x[(n-1)*4+0];case O.M:return x[(n-1)*4+1];case O.Q:return x[(n-1)*4+2];case O.H:return x[(n-1)*4+3];default:return}};return g.getRSBlocks=function(n,s){var t=l(n,s);if(typeof t==\"undefined\")throw\"bad rs block @ typeNumber:\"+n+\"/errorCorrectionLevel:\"+s;for(var r=t.length/3,h=[],i=0;i<r;i+=1)for(var v=t[i*3+0],_=t[i*3+1],B=t[i*3+2],y=0;y<v;y+=1)h.push(w(_,B));return h},g})(),G=function(){var x=[],w=0,g={};return g.getBuffer=function(){return x},g.getAt=function(l){var n=Math.floor(l/8);return(x[n]>>>7-l%8&1)==1},g.put=function(l,n){for(var s=0;s<n;s+=1)g.putBit((l>>>n-s-1&1)==1)},g.getLengthInBits=function(){return w},g.putBit=function(l){var n=Math.floor(w/8);x.length<=n&&x.push(0),l&&(x[n]|=128>>>w%8),w+=1},g},$=function(x){var w=D.MODE_NUMBER,g=x,l={};l.getMode=function(){return w},l.getLength=function(t){return g.length},l.write=function(t){for(var r=g,h=0;h+2<r.length;)t.put(n(r.substring(h,h+3)),10),h+=3;h<r.length&&(r.length-h==1?t.put(n(r.substring(h,h+1)),4):r.length-h==2&&t.put(n(r.substring(h,h+2)),7))};var n=function(t){for(var r=0,h=0;h<t.length;h+=1)r=r*10+s(t.charAt(h));return r},s=function(t){if(\"0\"<=t&&t<=\"9\")return t.charCodeAt(0)-48;throw\"illegal char :\"+t};return l},W=function(x){var w=D.MODE_ALPHA_NUM,g=x,l={};l.getMode=function(){return w},l.getLength=function(s){return g.length},l.write=function(s){for(var t=g,r=0;r+1<t.length;)s.put(n(t.charAt(r))*45+n(t.charAt(r+1)),11),r+=2;r<t.length&&s.put(n(t.charAt(r)),6)};var n=function(s){if(\"0\"<=s&&s<=\"9\")return s.charCodeAt(0)-48;if(\"A\"<=s&&s<=\"Z\")return s.charCodeAt(0)-65+10;switch(s){case\" \":return 36;case\"$\":return 37;case\"%\":return 38;case\"*\":return 39;case\"+\":return 40;case\"-\":return 41;case\".\":return 42;case\"/\":return 43;case\":\":return 44;default:throw\"illegal char :\"+s}};return l},V=function(x){var w=D.MODE_8BIT_BYTE,g=x,l=P.stringToBytes(x),n={};return n.getMode=function(){return w},n.getLength=function(s){return l.length},n.write=function(s){for(var t=0;t<l.length;t+=1)s.put(l[t],8)},n},q=function(x){var w=D.MODE_KANJI,g=x,l=P.stringToBytesFuncs.SJIS;if(!l)throw\"sjis not supported.\";(function(t,r){var h=l(t);if(h.length!=2||(h[0]<<8|h[1])!=r)throw\"sjis not supported.\"})(\"\\u53CB\",38726);var n=l(x),s={};return s.getMode=function(){return w},s.getLength=function(t){return~~(n.length/2)},s.write=function(t){for(var r=n,h=0;h+1<r.length;){var i=(255&r[h])<<8|255&r[h+1];if(33088<=i&&i<=40956)i-=33088;else if(57408<=i&&i<=60351)i-=49472;else throw\"illegal char at \"+(h+1)+\"/\"+i;i=(i>>>8&255)*192+(i&255),t.put(i,13),h+=2}if(h<r.length)throw\"illegal char at \"+(h+1)},s},j=function(){var x=[],w={};return w.writeByte=function(g){x.push(g&255)},w.writeShort=function(g){w.writeByte(g),w.writeByte(g>>>8)},w.writeBytes=function(g,l,n){l=l||0,n=n||g.length;for(var s=0;s<n;s+=1)w.writeByte(g[s+l])},w.writeString=function(g){for(var l=0;l<g.length;l+=1)w.writeByte(g.charCodeAt(l))},w.toByteArray=function(){return x},w.toString=function(){var g=\"\";g+=\"[\";for(var l=0;l<x.length;l+=1)l>0&&(g+=\",\"),g+=x[l];return g+=\"]\",g},w},z=function(){var x=0,w=0,g=0,l=\"\",n={},s=function(r){l+=String.fromCharCode(t(r&63))},t=function(r){if(!(r<0)){if(r<26)return 65+r;if(r<52)return 97+(r-26);if(r<62)return 48+(r-52);if(r==62)return 43;if(r==63)return 47}throw\"n:\"+r};return n.writeByte=function(r){for(x=x<<8|r&255,w+=8,g+=1;w>=6;)s(x>>>w-6),w-=6},n.flush=function(){if(w>0&&(s(x<<6-w),x=0,w=0),g%3!=0)for(var r=3-g%3,h=0;h<r;h+=1)l+=\"=\"},n.toString=function(){return l},n},rr=function(x){var w=x,g=0,l=0,n=0,s={};s.read=function(){for(;n<8;){if(g>=w.length){if(n==0)return-1;throw\"unexpected end of file./\"+n}var r=w.charAt(g);if(g+=1,r==\"=\")return n=0,-1;if(r.match(/^\\s$/))continue;l=l<<6|t(r.charCodeAt(0)),n+=6}var h=l>>>n-8&255;return n-=8,h};var t=function(r){if(65<=r&&r<=90)return r-65;if(97<=r&&r<=122)return r-97+26;if(48<=r&&r<=57)return r-48+52;if(r==43)return 62;if(r==47)return 63;throw\"c:\"+r};return s},tr=function(x,w){var g=x,l=w,n=new Array(x*w),s={};s.setPixel=function(i,v,_){n[v*g+i]=_},s.write=function(i){i.writeString(\"GIF87a\"),i.writeShort(g),i.writeShort(l),i.writeByte(128),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(255),i.writeByte(255),i.writeByte(255),i.writeString(\",\"),i.writeShort(0),i.writeShort(0),i.writeShort(g),i.writeShort(l),i.writeByte(0);var v=2,_=r(v);i.writeByte(v);for(var B=0;_.length-B>255;)i.writeByte(255),i.writeBytes(_,B,255),B+=255;i.writeByte(_.length-B),i.writeBytes(_,B,_.length-B),i.writeByte(0),i.writeString(\";\")};var t=function(i){var v=i,_=0,B=0,y={};return y.write=function(T,E){if(T>>>E)throw\"length over\";for(;_+E>=8;)v.writeByte(255&(T<<_|B)),E-=8-_,T>>>=8-_,B=0,_=0;B=T<<_|B,_=_+E},y.flush=function(){_>0&&v.writeByte(B)},y},r=function(i){for(var v=1<<i,_=(1<<i)+1,B=i+1,y=h(),T=0;T<v;T+=1)y.add(String.fromCharCode(T));y.add(String.fromCharCode(v)),y.add(String.fromCharCode(_));var E=j(),N=t(E);N.write(v,B);var m=0,U=String.fromCharCode(n[m]);for(m+=1;m<n.length;){var H=String.fromCharCode(n[m]);m+=1,y.contains(U+H)?U=U+H:(N.write(y.indexOf(U),B),y.size()<4095&&(y.size()==1<<B&&(B+=1),y.add(U+H)),U=H)}return N.write(y.indexOf(U),B),N.write(_,B),N.flush(),E.toByteArray()},h=function(){var i={},v=0,_={};return _.add=function(B){if(_.contains(B))throw\"dup key:\"+B;i[B]=v,v+=1},_.size=function(){return v},_.indexOf=function(B){return i[B]},_.contains=function(B){return typeof i[B]!=\"undefined\"},_};return s},er=function(x,w,g){for(var l=tr(x,w),n=0;n<w;n+=1)for(var s=0;s<x;s+=1)l.setPixel(s,n,g(s,n));var t=j();l.write(t);for(var r=z(),h=t.toByteArray(),i=0;i<h.length;i+=1)r.writeByte(h[i]);return r.flush(),\"data:image/gif;base64,\"+r};return P})();(function(){qrcode.stringToBytesFuncs[\"UTF-8\"]=function(P){function D(O){for(var L=[],k=0;k<O.length;k++){var M=O.charCodeAt(k);M<128?L.push(M):M<2048?L.push(192|M>>6,128|M&63):M<55296||M>=57344?L.push(224|M>>12,128|M>>6&63,128|M&63):(k++,M=65536+((M&1023)<<10|O.charCodeAt(k)&1023),L.push(240|M>>18,128|M>>12&63,128|M>>6&63,128|M&63))}return L}return D(P)}})(),(function(P){typeof define==\"function\"&&define.amd?define([],P):typeof exports==\"object\"&&(module.exports=P())})(function(){return qrcode});\n\nconst D=/*DADOS*/null;const $=i=>document.getElementById(i);\nconst real=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});\nfunction copiar(s,b){const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();const a=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Copiado':'Selecione e copie acima';setTimeout(()=>b.textContent=a,2000)}\nif(!D.pacotes.length){$('aviso').hidden=false;$('aviso').textContent='As vendas ainda não estão abertas. Volte daqui a pouco.'}\nelse{$('f').hidden=false;if(D.auto){$('lemail').hidden=false;$('lcpf').hidden=false}const rec=D.pacotes.filter(p=>!p.ativacao);const base=rec.length?Math.max(...rec.map(p=>p.preco/p.partidas)):0;const mapa={};D.pacotes.forEach((p,i)=>{mapa[p.id]=p;const l=document.createElement('label');l.className='op';if(p.ativacao)l.style.borderColor='var(--or)';const r=document.createElement('input');r.type='radio';r.name='p';r.value=p.id;r.checked=i===0;r.onchange=toggleCartao;const m=document.createElement('span'),s=document.createElement('small'),v=document.createElement('strong');m.textContent=p.ativacao?('Ativar o app · '+p.partidas+' jogadas'):(p.partidas+' partidas');const u=p.preco/p.partidas,ec=Math.round((1-u/base)*100);s.textContent=p.ativacao?('Ativa o app com '+p.partidas+' jogadas'+(p.cartao>0?' · ou '+p.parcelas+'× '+real(p.cartao/p.parcelas)+' no cartão':'')):(real(u)+' cada'+(ec>=3?', economiza '+ec+'%':''));m.append(s);v.className='num';v.textContent=real(p.preco);l.append(r,m,v);$('ops').append(l)});window.__mapa=mapa;toggleCartao()}\nfunction toggleCartao(){const r=document.querySelector('[name=p]:checked');const p=r&&window.__mapa&&window.__mapa[r.value];const gc=$('geracard');if(p&&p.cartao>0){gc.hidden=false;gc.textContent='Pagar no cartão ('+p.parcelas+'× '+real(p.cartao/p.parcelas)+')'}else{gc.hidden=true}}\nlet poll=null;\nfunction passo(txt,btn){const li=document.createElement('li');li.append(txt);if(btn)li.append(document.createElement('br'),btn);return li}\nfunction botao(txt,href){const a=document.createElement('a');a.className='bt lin';a.textContent=txt;a.target='_blank';a.rel='noopener';a.href=href;a.style.marginTop='6px';return a}\nfunction mostraToken(tk){clearInterval(poll);$('espera').innerHTML='';const d=document.createElement('div');d.className='passo';d.style.borderColor='var(--vd)';d.style.borderWidth='2px';d.style.borderStyle='solid';d.innerHTML='<h2>Pagamento confirmado! Seu token:<\/h2>';const c=document.createElement('div');c.className='tok';c.style.cssText='font:bold 20px/1.4 ui-monospace,Consolas,monospace;background:var(--n0);border-radius:10px;padding:14px;text-align:center;margin:12px 0;letter-spacing:1px';c.textContent=tk;const b=document.createElement('button');b.className='vd larga';b.textContent='Copiar token';b.onclick=()=>copiar(tk,b);d.append(c,b,Object.assign(document.createElement('p'),{className:'cz pq',textContent:'No app, clique em “Resgatar token” e cole este código. Também mandamos por e-mail.'}));$('espera').append(d);window.scrollTo(0,0)}\nfunction fazPedido(metodo){const r=document.querySelector('[name=p]:checked');$('erro').textContent='';const bs=[$('gera'),$('geracard')];const lg=$('gera').textContent,lc=$('geracard').textContent;bs.forEach(b=>b.disabled=true);$('gera').textContent='Gerando…';const volta=m=>{bs.forEach(b=>b.disabled=false);$('gera').textContent=lg;$('geracard').textContent=lc;$('erro').textContent=m};\ngoogle.script.run.withFailureHandler(()=>volta('Não consegui falar com a central. Tente de novo.')).withSuccessHandler(o=>{if(!o||o.erro)return volta(o?o.erro:'Tente de novo.');\n$('f').hidden=true;$('pg').hidden=false;$('pgt').textContent='Pedido '+o.numero+': '+o.partidas+' partidas por '+real(o.valor);$('np').textContent=o.numero;$('rec').textContent='Quem recebe: '+o.recebedor;\nconst passos=$('passos');passos.innerHTML='';\nif(o.cartao&&o.url){$('pixbox').hidden=true;$('cardbox').hidden=false;$('cardbox').innerHTML='';const a=document.createElement('a');a.className='vd larga';a.style.display='block';a.style.textAlign='center';a.target='_blank';a.rel='noopener';a.href=o.url;a.textContent='Pagar no cartão (página segura do Asaas)';$('cardbox').append(a);$('espera').innerHTML='<p class=\"cz\" style=\"text-align:center\">Assim que o cartão for aprovado, seu token aparece aqui — pode deixar esta tela aberta.<\/p>';passos.append(passo('Toque em “Pagar no cartão”, preencha os dados na página do Asaas e confirme.'),D.download?passo('Baixe o app no computador em que você joga.',botao('Baixar o app',D.download)):passo('Baixe o app no computador em que você joga.'),passo('Seu token aparece aqui e vai para o seu e-mail. No app, clique em “Resgatar token” e cole o código.'));}\nelse{$('cardbox').hidden=true;$('pixbox').hidden=false;const q=qrcode(0,'M');q.addData(o.pix);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('pix').textContent=o.pix;$('cpix').onclick=()=>copiar(o.pix,$('cpix'));\nif(o.auto){$('espera').innerHTML='<p class=\"cz\" style=\"text-align:center\">Assim que o Pix cair, seu token aparece aqui — pode deixar esta tela aberta.<\/p>';passos.append(passo('Pague o Pix acima. A confirmação é automática.'),D.download?passo('Baixe o app no computador em que você joga.',botao('Baixar o app',D.download)):passo('Baixe o app no computador em que você joga.'),passo('Seu token aparece aqui e também vai para o seu e-mail. No app, clique em “Resgatar token” e cole o código.'));}\nelse{passos.append(D.whatsapp?passo('Mande o comprovante e aguarde o seu token.',botao('Enviar pelo WhatsApp','https://wa.me/'+D.whatsapp+'?text='+encodeURIComponent('Olá! Paguei o pedido '+o.numero+' ('+o.partidas+' partidas do Parceiro de Dominó). Segue o comprovante.'))):passo('Mande o comprovante ao vendedor e aguarde o seu token.'),D.download?passo('Baixe o app no computador em que você joga.',botao('Baixar o app',D.download)):passo('Baixe o app no computador em que você joga.'),passo('Quando o token chegar, abra o app, clique em “Resgatar token” e cole o código.'));}}\nlet n=0;poll=setInterval(()=>{if(++n>150){clearInterval(poll);return}google.script.run.withSuccessHandler(r=>{if(r&&r.estado==='liberado'&&r.token)mostraToken(r.token)}).consultaPedido(o.numero,o.segredo)},4000);\nwindow.scrollTo(0,0)}).comprar({id:r&&r.value,metodo:metodo,nome:$('nome').value,whatsapp:$('zap').value,email:$('email').value,cpf:$('cpf').value})}\n$('f').onsubmit=e=>{e.preventDefault();fazPedido('pix')};$('geracard').onclick=()=>fazPedido('cartao');\n<\/script><\/body><\/html>\n";
+.player{position:relative;margin:46px auto 0;max-width:820px;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px #0007;background:#0e1a3d}
+.player .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(60% 80% at 50% 40%,#1a2c5e,#0c1738)}
+.player .play{width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(180deg,var(--vd),var(--vd2));display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #3dd58455;transition:transform .1s}
+.player .play:hover{transform:scale(1.06)}
+.player .play svg{margin-left:4px}
+.player .pht{font-size:20px;font-weight:800}.player .phs{color:var(--cz);font-size:14px}
+/* sections */
+section{padding:60px 0}
+.eyebrow{text-align:center;color:var(--or);font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:13px;margin-bottom:8px}
+h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px;text-align:center;font-weight:900;letter-spacing:-.5px}
+.ss{text-align:center;color:var(--cz);max-width:620px;margin:0 auto 36px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:820px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#15244f,#101d41);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.card .ic{font-size:26px}.card h3{margin:12px 0 6px;font-size:19px}.card p{margin:0;color:var(--cz);font-size:15px}
+.num{width:38px;height:38px;border-radius:12px;background:var(--or);color:#2a1b03;font-weight:900;display:flex;align-items:center;justify-content:center}
+/* media */
+.media{background:#0e1a3d;border:2px dashed var(--line);border-radius:var(--r);padding:70px 20px;text-align:center;color:var(--cz)}
+/* pricing */
+.planos{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:stretch}
+@media(max-width:820px){.planos{grid-template-columns:1fr}}
+.plano{background:linear-gradient(180deg,#15244f,#101d41);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column}
+.plano.dest{border-color:#3dd584aa;box-shadow:0 0 0 1px #3dd58455,0 20px 50px #0006}
+.price{font-size:40px;font-weight:900;margin:6px 0}
+.price small{font-size:15px;color:var(--cz);font-weight:600}
+.tab{width:100%;border-collapse:collapse;margin:8px 0 18px}
+.tab td{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.tab td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+ul.ck{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:9px}
+ul.ck li{padding-left:28px;position:relative;color:var(--cz);font-size:15px}
+ul.ck li::before{content:"✓";position:absolute;left:0;color:var(--vd);font-weight:900}
+/* faq */
+details{background:#101d41;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:700;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details p{color:var(--cz);margin:10px 0 0;font-size:15px}
+/* final */
+.band{background:radial-gradient(70% 160% at 50% 0,#27409a66,transparent),linear-gradient(180deg,#15244f,#101d41);border:1px solid var(--line);border-radius:22px;padding:48px 24px;text-align:center}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--cz);font-size:14px;text-align:center}
+.disc{color:var(--cz);font-size:13px;max-width:680px;margin:18px auto 0;text-align:center}
+.dom{width:30px;height:56px;border-radius:7px;background:#fbf2e3;position:relative;display:inline-block}
+.dom::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;background:#aaa496}
+</style></head><body>
 
-const ABAS = {
-  Maquinas: ['maquina', 'apelido', 'saldo', 'resgatadas', 'usadas', 'ilimitado', 'estado', 'criado', 'ultimoUso', 'versao', 'ultId', 'ultEm', 'ultN', 'obs'],
-  Tokens: ['token', 'partidas', 'estado', 'origem', 'criado', 'maquina', 'usadoEm', 'valor'],
-  Pedidos: ['numero', 'data', 'nome', 'whatsapp', 'email', 'cpf', 'partidas', 'valor', 'estado', 'token', 'segredo', 'asaasId', 'avisado', 'decidido'],
-  Movimentos: ['data', 'maquina', 'apelido', 'tipo', 'partidas', 'valor', 'saldo', 'obs'],
-  Pacotes: ['partidas', 'preco'],
-  Config: ['chave', 'valor'],
-};
-const PACOTES = [5, 10, 25, 50, 100];
-const CONFIG = { pixTipo: 'aleatoria', pixChave: '', pixNome: '', pixCidade: '', whatsapp: '', download: '', endereco: '', asaasChave: '', asaasWebhook: '', asaasAmbiente: 'producao', asaasBase: '', ativacaoPartidas: '50', ativacaoPreco: '', ativacaoCartao: '', ativacaoParcelas: '12' };
-const MESMA_PARTIDA_MIN = 40;  // até quantos minutos o app pode retomar a mesma partida sem novo desconto
-const RETOMADAS = 6;           // e quantas vezes
-const CURTA_DEMAIS_S = 45;     // duas partidas não começam com menos que isso de diferença: é leitura repetida, não desconta
+<nav><div class="wrap">
+<span class="brand"><svg width="22" height="40" viewBox="0 0 40 76"><rect x="1.5" y="1.5" width="37" height="73" rx="8" fill="#fbf2e3" stroke="#d8cdb4" stroke-width="1.5"/><path d="M8 38h24" stroke="#c7bca0" stroke-width="2"/><g fill="#0d1e62"><circle cx="13" cy="11" r="3.1"/><circle cx="27" cy="11" r="3.1"/><circle cx="13" cy="19.5" r="3.1"/><circle cx="27" cy="19.5" r="3.1"/><circle cx="13" cy="28" r="3.1"/><circle cx="27" cy="28" r="3.1"/><circle cx="13" cy="48" r="3.1"/><circle cx="27" cy="48" r="3.1"/><circle cx="13" cy="56.5" r="3.1"/><circle cx="27" cy="56.5" r="3.1"/><circle cx="13" cy="65" r="3.1"/><circle cx="27" cy="65" r="3.1"/></g></svg> Parceiro de Dominó</span>
+<span class="sp"></span>
+<span class="links"><a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#faq">Dúvidas</a></span>
+<a class="bt vd sm" href="https://github.com/atlasgestao/domino/releases/latest">Testar grátis</a>
+</div></nav>
 
-// ---------- instalação (rode uma vez)
-function instalar() {
-  const p = PropertiesService.getScriptProperties();
-  if (p.getProperty('planilha')) {
-    Logger.log('A central já está instalada. A senha está na aba "Comece aqui" da planilha: ' + SpreadsheetApp.openById(p.getProperty('planilha')).getUrl());
-    return;
-  }
-  const s = SpreadsheetApp.create('Central do Parceiro de Dominó');
-  const senha = sorteia_(4) + '-' + sorteia_(4) + '-' + sorteia_(4);
-  Object.keys(ABAS).forEach(n => {
-    const a = s.insertSheet(n);
-    a.getRange(1, 1, 1, ABAS[n].length).setValues([ABAS[n]]).setFontWeight('bold');
-    a.setFrozenRows(1);
-    a.getRange(1, 1, 1000, ABAS[n].length).setNumberFormat('@');
-  });
-  const c = s.getSheets()[0];
-  c.setName('Comece aqui');
-  c.getRange(1, 1, 4, 2).setValues([
-    ['Senha do painel', senha],
-    ['Como abrir', 'Endereço da implantação + ?p=painel'],
-    ['Cuidado', 'Não compartilhe esta planilha: ela tem a senha e os dados dos clientes.'],
-    ['Editar', 'Mude tudo pelo painel. Mexer nas outras abas à mão pode estragar os saldos.'],
-  ]);
-  c.setColumnWidth(1, 160); c.setColumnWidth(2, 520);
-  p.setProperties({ planilha: s.getId(), senha: resumo_(senha) });
-  PACOTES.forEach(n => inclui_('Pacotes', { partidas: n, preco: '' }));
-  Object.keys(CONFIG).forEach(k => inclui_('Config', { chave: k, valor: CONFIG[k] }));
-  Logger.log('PRONTO. Senha do painel: ' + senha);
-  Logger.log('Ela também está na planilha: ' + s.getUrl());
-}
+<header class="hero"><div class="wrap">
+<span class="tag">10 partidas grátis para começar</span>
+<h1>Pare de perder no dominó.<br><span class="g">Deixe o app jogar por você.</span></h1>
+<p class="lead">O Parceiro de Dominó lê a mesa, calcula a melhor peça e clica sozinho contra o computador do jogo. Você só assiste ganhar.</p>
+<div class="cta">
+<a class="bt vd" href="https://github.com/atlasgestao/domino/releases/latest">Baixar e testar grátis</a>
+<a class="bt lin" href="#planos">Ver planos</a>
+</div>
+<p class="hint">Windows 10 e 11 • sem instalação complicada • comece em 2 minutos</p>
 
-// ---------- entrada
-function doGet(e) {
-  const q = (e && e.parameter) || {};
-  const painel = q.p === 'painel';
-  const c = config_();
-  const dados = painel ? {} : loja_();
-  const html = (painel ? HTML_PAINEL : HTML_LOJA).replace('/*DADOS*/null', () => JSON.stringify(dados).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' '));
-  return HtmlService.createHtmlOutput(html)
-    .setTitle(painel ? 'Central do Parceiro de Dominó' : 'Parceiro de Dominó')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
-}
+<div class="player">
+  <!-- COMO TROCAR PELO VIDEO REAL:
+       YouTube: troque este bloco .ph por
+         <iframe src="https://www.youtube.com/embed/SEU_ID" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+       Arquivo .mp4: use
+         <video controls poster="capa.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><source src="demo.mp4" type="video/mp4"></video>
+  -->
+  <div class="ph">
+    <button class="play" aria-label="Assistir"><svg viewBox="0 0 24 24" width="30" height="30" fill="#06241a"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="pht">Veja o app funcionando</div>
+    <div class="phs">Vídeo em breve</div>
+  </div>
+</div>
+</div></header>
 
-// conversa com o app: a resposta vai assinada, e o app só aceita a assinatura desta central
-function doPost(e) {
-  if (e && e.parameter && e.parameter.wh) return webhook_(e);
-  let r, q = {};
-  try {
-    q = JSON.parse(e.postData.contents);
-    r = trava_(() => app_(q));
-  } catch (x) {
-    r = { ok: false, erro: 'falha', msg: 'A central não conseguiu responder agora.' };
-  }
-  r.nonce = String(q.nonce || '').slice(0, 64);
-  r.id = String(q.id || '').slice(0, 64);
-  const d = JSON.stringify(r);
-  const a = Utilities.base64Encode(Utilities.computeRsaSha256Signature(d, CHAVE, Utilities.Charset.UTF_8));
-  return ContentService.createTextOutput(JSON.stringify({ d: d, a: a })).setMimeType(ContentService.MimeType.JSON);
-}
+<section id="como"><div class="wrap">
+<div class="eyebrow">Simples assim</div><h2>Como funciona</h2>
+<p class="ss">Em três passos você já está ganhando no automático.</p>
+<div class="grid g3">
+<div class="card"><div class="num">1</div><h3>Baixe e abra</h3><p>Instale no computador (Windows 10/11) e abra a partida no navegador, como você já joga.</p></div>
+<div class="card"><div class="num">2</div><h3>Teste grátis</h3><p>Comece com 10 partidas grátis. Gostou? Ative o app e recarregue quando quiser.</p></div>
+<div class="card"><div class="num">3</div><h3>Clique em Jogar</h3><p>O app lê a mesa, escolhe a melhor jogada e clica sozinho — partida após partida.</p></div>
+</div>
+</div></section>
 
-function app_(q) {
-  const maq = String(q.maquina || '');
-  if (!/^[0-9a-f]{32}$/.test(maq)) return { ok: false, erro: 'maquina', msg: 'Não reconheci este computador.' };
-  const agora = new Date();
-  const c = maquina_(maq, true);
-  c.versao = texto_(q.versao, 12);
-  const fim = (extra) => { grava_('Maquinas', c); return Object.assign({ ok: true, msg: '', saldo: c.saldo, ilimitado: c.ilimitado }, extra || {}); };
-  if (c.estado === 'bloqueado') return { ok: false, erro: 'bloqueado', msg: 'Este computador está bloqueado. Fale com quem vendeu.' };
-  c.ultimoUso = agora.toISOString();
+<section style="padding-top:0"><div class="wrap">
+<div class="eyebrow">Por que funciona</div><h2>Feito para ganhar</h2>
+<div class="grid g3" style="margin-top:28px">
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Lê a mesa sozinho</h3><p>Reconhece as peças na tela em tempo real, sem você digitar nada.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 1 5 3 3 0 0 0 4 3V3z"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-1 5 3 3 0 0 1-4 3V3z"/></svg></div><h3>Calcula a melhor peça</h3><p>Simula milhares de jogadas e escolhe a que mais aumenta sua chance de vitória.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 14h.01M15 14h.01"/></svg></div><h3>Joga e clica por você</h3><p>Coloca a peça na ponta certa automaticamente, no tempo certo.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#3dd584"/></svg></div><h3>Aprende o rival</h3><p>Percebe o estilo do computador e se adapta a cada mão.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7"/><rect x="11" y="6" width="3" height="12"/><rect x="17" y="14" width="3" height="4"/></svg></div><h3>Mostra o porquê</h3><p>Você vê a chance de vitória e o motivo de cada jogada.</p></div>
+<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3dd584" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Seu acesso, seu PC</h3><p>Cada código vale no seu computador. Simples e seguro.</p></div>
+</div>
+</div></section>
 
-  if (q.acao === 'resgatar') {
-    const naoDeu = (erro, msg) => { grava_('Maquinas', c); return { ok: false, erro: erro, msg: msg, saldo: c.saldo, ilimitado: c.ilimitado }; };
-    const tk = le_('Tokens'), t = tk.find(x => x.token === limpaCodigo_(q.token));
-    if (!t) return naoDeu('token', 'Token não encontrado. Confira o que você digitou.');
-    if (t.estado === 'cancelado') return naoDeu('token', 'Este token foi cancelado. Fale com quem vendeu.');
-    if (t.estado === 'usado') return naoDeu('usado', t.maquina === maq ? ('Este token já foi usado neste computador.') : 'Este token já foi usado em outro computador.');
-    t.estado = 'usado'; t.maquina = maq; t.usadoEm = agora.toISOString();
-    grava_('Tokens', t);
-    credita_(c, t.partidas, t.valor, 'token', 'Token ' + t.token);
-    return fim({ msg: t.partidas + ' partidas adicionadas.', ganhou: t.partidas });
-  }
-  if (q.acao !== 'partida') return fim();
+<section id="video"><div class="wrap">
+<div class="eyebrow">Veja de perto</div><h2>O app em ação</h2>
+<p class="ss">Prints das partidas vencidas (adicione depois).</p>
+<div class="media">Espaço reservado para prints (adicione depois).</div>
+</div></section>
 
-  const id = String(q.id || '');
-  if (!/^[0-9a-f]{32}$/.test(id)) return { ok: false, erro: 'pedido', msg: 'Pedido inválido.' };
-  const passou = c.ultEm ? (agora - new Date(c.ultEm)) / 1000 : 1e9;
-  if (id === c.ultId) {
-    if (passou > MESMA_PARTIDA_MIN * 60 || c.ultN >= RETOMADAS) return { ok: false, erro: 'velha', msg: 'Essa partida já terminou.', saldo: c.saldo, ilimitado: c.ilimitado };
-    c.ultN++;
-    return fim();
-  }
-  if (passou < CURTA_DEMAIS_S) { c.ultId = id; return fim(); }
-  if (!c.ilimitado && c.saldo < 1) return { ok: false, erro: 'saldo', msg: 'Suas partidas acabaram.', saldo: 0 };
-  if (!c.ilimitado) c.saldo--;
-  c.usadas++;
-  c.ultId = id; c.ultEm = agora.toISOString(); c.ultN = 0;
-  return fim();
-}
-function maquina_(maq, cria) {
-  let c = le_('Maquinas').find(x => x.maquina === maq);
-  if (!c && cria) {
-    inclui_('Maquinas', { maquina: maq, apelido: '', saldo: 0, resgatadas: 0, usadas: 0, ilimitado: false, estado: 'ativo', criado: new Date().toISOString(), ultimoUso: '', versao: '', ultId: '', ultEm: '', ultN: 0, obs: '' });
-    c = le_('Maquinas').find(x => x.maquina === maq);
-  }
-  return c;
-}
-function geraToken_(partidas, valor, origem) {
-  const usados = new Set(le_('Tokens').map(t => t.token));
-  let k;
-  do { k = 'PD-' + sorteia_(4) + '-' + sorteia_(4) + '-' + sorteia_(4); } while (usados.has(k));
-  inclui_('Tokens', { token: k, partidas: partidas, estado: 'novo', origem: origem, criado: new Date().toISOString(), maquina: '', usadoEm: '', valor: valor });
-  return k;
-}
+<section id="planos"><div class="wrap">
+<div class="eyebrow">Planos</div><h2>Comece grátis. Recarregue quando quiser.</h2>
+<p class="ss">Sem mensalidade: você paga pelas partidas que o app joga por você.</p>
+<div class="planos">
+<div class="plano dest">
+<div style="color:var(--vd);font-weight:800">Ativação</div>
+<div class="price">R$ 197,00</div>
+<p style="color:var(--cz);margin:0 0 14px">no Pix — ou <b style="color:var(--cr)">12× de R$ 19,70</b> no cartão. O app + 50 jogadas inclusas, pagamento único.</p>
+<ul class="ck"><li>Libera o app no seu computador</li><li>50 jogadas já no saldo</li><li>Teste grátis de 10 partidas antes</li></ul>
+<a class="bt vd" href="https://script.google.com/macros/s/AKfycbwz1QZjp2Ez5Y53fTuKO0nKIhvFj-B1YXrGzYe5ppHGUWDo99fp_grs4jrn2y8xqLtKxw/exec" style="margin-top:auto">Ativar agora</a>
+</div>
+<div class="plano">
+<div style="font-weight:800">Recargas</div>
+<div class="price">R$ 0,20 <small>por partida</small></div>
+<table class="tab">
+<tr><td>25 partidas</td><td>R$ 5,00</td></tr>
+<tr><td>50 partidas</td><td>R$ 10,00</td></tr>
+<tr><td>100 partidas</td><td>R$ 20,00</td></tr>
+<tr><td>250 partidas</td><td>R$ 50,00</td></tr>
+<tr><td>500 partidas</td><td>R$ 100,00</td></tr>
+</table>
+<a class="bt lin" href="https://script.google.com/macros/s/AKfycbwz1QZjp2Ez5Y53fTuKO0nKIhvFj-B1YXrGzYe5ppHGUWDo99fp_grs4jrn2y8xqLtKxw/exec" style="margin-top:auto">Comprar recarga</a>
+</div>
+</div>
+<p class="disc">Cada partida em que o app joga desconta uma do seu saldo, ganhando ou perdendo. O app escolhe as melhores jogadas, mas não garante vitória.</p>
+</div></section>
 
-// ---------- loja (aberta)
-function pacotesVenda_() {
-  const g = config_(), vende = !!g.pixChave || !!g.asaasChave, lista = [];
-  const at = Number(g.ativacaoPartidas) || 50, atp = Number(g.ativacaoPreco) || 0;
-  const atc = Number(g.ativacaoCartao) || 0, atpar = Number(g.ativacaoParcelas) || 12;
-  if (vende && atp > 0) lista.push({ id: 'ativacao', partidas: at, preco: atp, ativacao: true, cartao: (g.asaasChave && atc > 0) ? atc : 0, parcelas: atpar });
-  le_('Pacotes').forEach(p => { if (vende && p.preco > 0) lista.push({ id: 'r' + p.partidas, partidas: p.partidas, preco: p.preco, ativacao: false }); });
-  return lista;
-}
-function loja_() {
-  const g = config_();
-  return {
-    pacotes: pacotesVenda_(),
-    auto: !!g.asaasChave,
-    whatsapp: g.whatsapp, download: g.download,
-  };
-}
+<section id="faq"><div class="wrap" style="max-width:800px">
+<div class="eyebrow">Dúvidas</div><h2>Perguntas frequentes</h2>
+<div style="margin-top:28px">
+<details open><summary>Como funciona o teste grátis?</summary><p>Ao abrir o app, você libera 10 partidas grátis (uma vez por computador) para experimentar antes de comprar.</p></details>
+<details><summary>Preciso instalar algo complicado?</summary><p>Não. É um programa para Windows 10 ou 11: baixa, abre e clica em Jogar. Ele joga na partida que você já abre no navegador.</p></details>
+<details><summary>Como pago?</summary><p>Por Pix, direto na loja. A ativação vem com 50 jogadas; depois você recarrega em pacotes de 25 a 500 partidas.</p></details>
+<details><summary>O app garante que eu ganhe?</summary><p>Ele escolhe as melhores jogadas e aumenta muito suas chances, mas dominó tem sorte — não existe garantia de vitória em toda partida.</p></details>
+<details><summary>O saldo vale em quantos computadores?</summary><p>Cada código é ativado em um computador. Para usar em outro, fale com a gente.</p></details>
+</div>
+</div></section>
 
-function comprar(d) {
-  return trava_(() => {
-    d = d || {};
-    const g = config_();
-    const p = pacotesVenda_().find(x => x.id === String(d.id || ''));
-    if (!p) return { erro: 'Este pacote não está à venda agora.' };
-    const nome = texto_(d.nome, 60), zap = fone_(d.whatsapp), email = email_(d.email), auto = !!g.asaasChave;
-    if (nome.length < 3) return { erro: 'Escreva o seu nome.' };
-    if (!zap) return { erro: 'Confira o WhatsApp, com DDD.' };
-    if (auto && !email) return { erro: 'Confira o seu e-mail: o token chega por lá.' };
-    const cpf = String(d.cpf || '').replace(/\D/g, '');
-    if (auto && cpf.length !== 11) return { erro: 'Confira o CPF (11 números).' };
-    const pedidos = le_('Pedidos'), hora = Date.now() - 3600e3;
-    if (pedidos.filter(x => new Date(x.data) > hora).length >= 80) return { erro: 'Muitos pedidos agora. Tente daqui a pouco.' };
-    if (pedidos.filter(x => x.whatsapp === zap && x.estado === 'pendente').length >= 3) return { erro: 'Você já tem 3 pedidos esperando. Pague um ou fale com o vendedor.' };
-    const numero = pedidos.reduce((m, x) => Math.max(m, x.numero), 0) + 1;
-    const cartao = d.metodo === 'cartao' && p.ativacao && auto && Number(p.cartao) > 0;
-    const o = { numero: numero, data: new Date().toISOString(), nome: nome, whatsapp: zap, email: email, cpf: cpf, partidas: p.partidas, valor: cartao ? p.cartao : p.preco, estado: 'pendente', token: '', segredo: sorteia_(10), asaasId: '', avisado: '', decidido: '' };
-    let pix = '', url = '', recebedor = g.pixNome;
-    if (auto) {
-      const r = asaasCobranca_(o, g, cartao ? (Number(p.parcelas) || 12) : 0);
-      if (r.erro) return { erro: r.erro };
-      o.asaasId = r.id; pix = r.pix || ''; url = r.url || ''; recebedor = g.pixNome || nome;
-    } else {
-      if (!g.pixChave) return { erro: 'Este pacote não está à venda agora.' };
-      pix = pix_(g, o.valor, 'PD' + numero);
-    }
-    inclui_('Pedidos', o);
-    return { numero: numero, segredo: o.segredo, partidas: o.partidas, valor: o.valor, pix: pix, url: url, recebedor: recebedor, auto: auto, ativacao: p.ativacao, cartao: cartao };
-  });
-}
-// consultaPedido: a loja pergunta se o token já saiu (com o segredo devolvido na compra)
-function consultaPedido(numero, segredo) {
-  const o = le_('Pedidos').find(x => x.numero === Number(numero));
-  if (!o || o.segredo !== String(segredo || '') || !o.segredo) return { estado: 'nao' };
-  return { estado: o.estado, token: o.estado === 'liberado' ? o.token : '', partidas: o.partidas };
-}
+<section><div class="wrap"><div class="band">
+<h2 style="margin-bottom:12px">Pronto para parar de perder?</h2>
+<p class="ss" style="margin-bottom:24px">Baixe agora e jogue 10 partidas grátis. Em 2 minutos o app está jogando por você.</p>
+<div class="cta"><a class="bt vd" href="https://github.com/atlasgestao/domino/releases/latest">Baixar e testar grátis</a><a class="bt ou" href="https://script.google.com/macros/s/AKfycbwz1QZjp2Ez5Y53fTuKO0nKIhvFj-B1YXrGzYe5ppHGUWDo99fp_grs4jrn2y8xqLtKxw/exec">Ver planos</a></div>
+</div></div></section>
 
-// ---------- painel (com senha)
-function entrarPainel(senha) {
-  if (resumo_(String(senha || '').trim().toUpperCase()) !== PropertiesService.getScriptProperties().getProperty('senha')) {
-    Utilities.sleep(1200);
-    return { erro: 'Senha errada. Ela está na aba "Comece aqui" da planilha.' };
-  }
-  const s = Utilities.getUuid();
-  CacheService.getScriptCache().put('s' + s, '1', 21600);
-  return { sessao: s, dados: tudo_() };
-}
-
-function painel(sessao, acao, d) {
-  if (!sessao || !CacheService.getScriptCache().get('s' + String(sessao).slice(0, 60))) return { erro: 'Entre de novo.', sair: true };
-  return trava_(() => {
-    const f = ACOES_[acao];
-    if (!f) return { erro: 'Ação desconhecida.' };
-    const r = f(d || {}) || {};
-    return r.erro ? r : { ok: true, msg: r.msg || '', extra: r.extra || null, dados: tudo_() };
-  });
-}
-
-const ACOES_ = {
-  ver: () => ({}),
-  liberar: d => {
-    const o = le_('Pedidos').find(x => x.numero === Number(d.numero));
-    if (!o) return { erro: 'Pedido não encontrado.' };
-    if (o.estado !== 'pendente') return { erro: 'Este pedido já foi decidido.' };
-    const tk = liberaPedido_(o, 'Pedido ' + o.numero);
-    return { msg: 'Token de ' + o.partidas + ' partidas criado' + (o.avisado ? ' e enviado por e-mail' : '') + '. Envie para ' + o.nome + '.', extra: { token: tk, pedido: o } };
-  },
-  recusar: d => {
-    const o = le_('Pedidos').find(x => x.numero === Number(d.numero));
-    if (!o || o.estado !== 'pendente') return { erro: 'Este pedido já foi decidido.' };
-    o.estado = 'recusado'; o.decidido = new Date().toISOString();
-    grava_('Pedidos', o);
-    return { msg: 'Pedido ' + o.numero + ' recusado.' };
-  },
-  gerar: d => {
-    const n = Number(d.partidas) || 0, q = Number(d.quantos) || 1, v = valor_(d.valor);
-    if (n < 1 || n > 10000 || n % 1) return { erro: 'Confira a quantidade de partidas.' };
-    if (q < 1 || q > 50 || q % 1 || v === null) return { erro: 'Confira quantos tokens e o valor.' };
-    const ts = [];
-    for (let i = 0; i < q; i++) ts.push(geraToken_(n, v, texto_(d.obs, 60) || 'Avulso'));
-    return { msg: q + (q > 1 ? ' tokens criados' : ' token criado') + ' de ' + n + ' partidas.', extra: { tokens: ts, partidas: n } };
-  },
-  somar: d => {
-    const c = acha_(d.maquina), n = Number(d.partidas), v = valor_(d.valor);
-    if (!c) return { erro: 'Computador não encontrado.' };
-    if (!n || n % 1 || Math.abs(n) > 10000 || v === null) return { erro: 'Confira a quantidade e o valor.' };
-    if (c.saldo + n < 0) return { erro: 'Este computador só tem ' + c.saldo + '.' };
-    credita_(c, n, n > 0 ? v : 0, n < 0 ? 'ajuste' : 'cortesia', texto_(d.obs, 100) || 'Ajuste pelo painel');
-    return { msg: 'Saldo agora: ' + c.saldo + ' partidas.' };
-  },
-  apelidar: d => muda_(d, c => { c.apelido = texto_(d.apelido, 40); c.obs = texto_(d.obs, 200); return 'Salvo.'; }),
-  estado: d => muda_(d, c => { c.estado = d.bloquear ? 'bloqueado' : 'ativo'; return nomeM_(c) + (d.bloquear ? ' bloqueado.' : ' desbloqueado.'); }),
-  ilimitado: d => muda_(d, c => { c.ilimitado = !!d.sim; return nomeM_(c) + (d.sim ? ' joga sem limite.' : ' voltou a usar o saldo.'); }),
-  cancelarToken: d => {
-    const t = le_('Tokens').find(x => x.token === limpaCodigo_(d.token));
-    if (!t) return { erro: 'Token não encontrado.' };
-    if (t.estado === 'usado') return { erro: 'Este token já foi usado; não dá para cancelar.' };
-    t.estado = 'cancelado';
-    grava_('Tokens', t);
-    return { msg: 'Token cancelado.' };
-  },
-  config: d => {
-    const ps = le_('Pacotes');
-    for (const p of ps) {
-      const v = valor_((d.precos || {})[p.partidas]);
-      if (v === null) return { erro: 'Confira o preço do pacote de ' + p.partidas + '.' };
-      p.preco = v;
-    }
-    const g = d.config || {}, k = chavePix_(g.pixTipo, g.pixChave);
-    if (g.pixChave && !k) return { erro: 'A chave Pix não combina com o tipo escolhido.' };
-    if (g.pixChave && (!ascii_(g.pixNome) || !ascii_(g.pixCidade))) return { erro: 'Preencha o nome e a cidade de quem recebe o Pix.' };
-    if (g.whatsapp && !fone_(g.whatsapp)) return { erro: 'Confira o seu WhatsApp, com DDD.' };
-    for (const u of ['download', 'endereco']) if (g[u] && !/^https:\/\/\S+$/.test(g[u])) return { erro: 'Os endereços precisam começar com https://' };
-    const atn = Number(g.ativacaoPartidas), atp = valor_(g.ativacaoPreco), atc = valor_(g.ativacaoCartao), atpar = Number(g.ativacaoParcelas);
-    if (g.ativacaoPartidas && (!(atn > 0) || atn % 1)) return { erro: 'Confira as partidas da ativação.' };
-    if (atp === null) return { erro: 'Confira o preço da ativação.' };
-    if (atc === null) return { erro: 'Confira o preço no cartão.' };
-    if (g.ativacaoParcelas && (!(atpar > 0) || atpar % 1 || atpar > 21)) return { erro: 'Confira o número de parcelas (1 a 21).' };
-    if (g.asaasAmbiente && g.asaasAmbiente !== 'producao' && g.asaasAmbiente !== 'sandbox') return { erro: 'Ambiente do Asaas inválido.' };
-    ps.forEach(p => grava_('Pacotes', p));
-    const salva = {
-      pixChave: k, pixTipo: texto_(g.pixTipo, 20), pixNome: texto_(g.pixNome, 60), pixCidade: texto_(g.pixCidade, 60),
-      whatsapp: fone_(g.whatsapp), download: texto_(g.download, 300), endereco: texto_(g.endereco, 300),
-      ativacaoPartidas: g.ativacaoPartidas ? String(atn) : '', ativacaoPreco: g.ativacaoPreco ? String(atp) : '',
-      ativacaoCartao: g.ativacaoCartao ? String(atc) : '', ativacaoParcelas: g.ativacaoParcelas ? String(atpar) : '12',
-      asaasChave: texto_(g.asaasChave, 200), asaasWebhook: texto_(g.asaasWebhook, 80), asaasAmbiente: texto_(g.asaasAmbiente, 20) || 'producao',
-    };
-    if ('asaasBase' in g) salva.asaasBase = texto_(g.asaasBase, 120);
-    Object.keys(salva).forEach(c => setConfig_(c, salva[c]));
-    return { msg: 'Configurações salvas.' };
-  },
-};
-
-function tudo_() {
-  const mov = le_('Movimentos'), mes = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM');
-  const doMes = mov.filter(m => m.valor > 0 && Utilities.formatDate(new Date(m.data), 'America/Sao_Paulo', 'yyyy-MM') === mes);
-  const tk = le_('Tokens');
-  return {
-    versao: VERSAO_CENTRAL,
-    maquinas: le_('Maquinas').filter(c => c.saldo !== 0 || c.usadas > 0 || c.resgatadas > 0 || c.estado !== 'ativo').map(c => ({ maquina: c.maquina, curto: c.maquina.slice(0, 6), apelido: c.apelido, saldo: c.saldo, resgatadas: c.resgatadas, usadas: c.usadas, ilimitado: c.ilimitado, estado: c.estado, ultimoUso: c.ultimoUso, versao: c.versao, obs: c.obs })).sort((a, b) => (b.ultimoUso || '').localeCompare(a.ultimoUso || '')),
-    pedidos: le_('Pedidos').slice(-200).reverse(),
-    tokens: tk.slice(-400).reverse(),
-    novos: tk.filter(t => t.estado === 'novo').length,
-    pacotes: le_('Pacotes'),
-    config: config_(),
-    mes: { vendas: doMes.length, valor: doMes.reduce((s, m) => s + m.valor, 0), partidas: doMes.reduce((s, m) => s + m.partidas, 0) },
-    loja: base_(),
-  };
-}
-
-// ---------- apoio
-function muda_(d, f) {
-  const c = acha_(d.maquina);
-  if (!c) return { erro: 'Computador não encontrado.' };
-  const msg = f(c);
-  grava_('Maquinas', c);
-  return { msg: msg };
-}
-function acha_(k) { return le_('Maquinas').find(c => c.maquina === String(k || '')); }
-function nomeM_(c) { return c.apelido || ('Computador ' + c.maquina.slice(0, 6)); }
-function credita_(c, n, v, tipo, obs) {
-  c.saldo += n;
-  if (n > 0) c.resgatadas += n;
-  grava_('Maquinas', c);
-  inclui_('Movimentos', { data: new Date().toISOString(), maquina: c.maquina, apelido: nomeM_(c), tipo: tipo, partidas: n, valor: v, saldo: c.saldo, obs: obs });
-}
-function sorteia_(n) { // letras e números que não se confundem
-  const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  let s = '';
-  while (s.length < n) {
-    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid()).forEach(b => {
-      b &= 255;
-      if (s.length < n && b < 248) s += L[b % 31];
-    });
-  }
-  return s;
-}
-function resumo_(s) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'domino|' + s)); }
-function limpaCodigo_(s) { return String(s || '').trim().toUpperCase().slice(0, 20); }
-function texto_(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
-function valor_(v) {
-  if (v === '' || v == null) return 0;
-  let s = String(v).replace(/[R$\s]/g, '');
-  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-  const n = Number(s);
-  return isFinite(n) && n >= 0 && n < 100000 ? Math.round(n * 100) / 100 : null;
-}
-function fone_(s) {
-  let d = String(s || '').replace(/\D/g, '');
-  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
-  return /^[1-9]\d(9\d{8}|[2-5]\d{7})$/.test(d) ? '55' + d : '';
-}
-function base_() { return config_().endereco || ScriptApp.getService().getUrl() || ''; }
-function trava_(f) {
-  const t = LockService.getScriptLock();
-  t.waitLock(20000);
-  try { const r = f(); SpreadsheetApp.flush(); return r; } finally { t.releaseLock(); }
-}
-
-// Pix copia e cola, com o valor já preenchido
-function ascii_(s) { return String(s || '').normalize('NFD').replace(/[^\x20-\x7e]/g, '').trim(); }
-function chavePix_(tipo, k) {
-  k = String(k || '').trim();
-  const d = k.replace(/\D/g, '');
-  if (tipo === 'cpf') return d.length === 11 ? d : '';
-  if (tipo === 'cnpj') return d.length === 14 ? d : '';
-  if (tipo === 'celular') return fone_(k) ? '+' + fone_(k) : '';
-  if (tipo === 'email') return /^\S+@\S+\.\S+$/.test(k) ? k.toLowerCase() : '';
-  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(k) ? k.toLowerCase() : '';
-}
-function pix_(g, valor, id) {
-  const c = (i, v) => i + ('0' + v.length).slice(-2) + v;
-  const s = c('00', '01') + c('26', c('00', 'br.gov.bcb.pix') + c('01', g.pixChave)) + c('52', '0000') + c('53', '986') +
-    c('54', valor.toFixed(2)) + c('58', 'BR') + c('59', ascii_(g.pixNome).slice(0, 25)) + c('60', ascii_(g.pixCidade).slice(0, 15)) + c('62', c('05', id)) + '6304';
-  let r = 0xffff;
-  for (let i = 0; i < s.length; i++) {
-    r ^= s.charCodeAt(i) << 8;
-    for (let k = 0; k < 8; k++) r = r & 0x8000 ? (r << 1 ^ 0x1021) & 0xffff : r << 1 & 0xffff;
-  }
-  return s + ('000' + r.toString(16).toUpperCase()).slice(-4);
-}
-
-// ---------- Asaas (opcional): cobrança automática e entrega do token por e-mail/tela
-function asaasBase_(g) { return g.asaasBase || (g.asaasAmbiente === 'sandbox' ? 'https://api-sandbox.asaas.com/v3' : 'https://api.asaas.com/v3'); }
-function asaasReq_(g, metodo, caminho, corpo) {
-  const r = UrlFetchApp.fetch(asaasBase_(g) + caminho, {
-    method: metodo, contentType: 'application/json',
-    headers: { access_token: g.asaasChave, 'User-Agent': 'ParceiroDomino' },
-    payload: corpo ? JSON.stringify(corpo) : null, muteHttpExceptions: true,
-  });
-  let j = {};
-  try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) {}
-  return { status: r.getResponseCode(), j: j };
-}
-function asaasCobranca_(o, g, parcelas) {
-  const cli = asaasReq_(g, 'POST', '/customers', { name: o.nome, cpfCnpj: o.cpf, email: o.email, mobilePhone: o.whatsapp.slice(2) });
-  if (cli.status >= 300 || !cli.j.id) return { erro: 'O Asaas recusou o cadastro. Confira o CPF e o e-mail.' };
-  const venc = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
-  if (parcelas && parcelas > 1) {
-    const pay = asaasReq_(g, 'POST', '/payments', { customer: cli.j.id, billingType: 'CREDIT_CARD', installmentCount: parcelas, totalValue: o.valor, dueDate: venc, externalReference: String(o.numero), description: o.partidas + ' partidas do Parceiro de Dominó' });
-    if (pay.status >= 300 || !pay.j.id) return { erro: 'Não consegui gerar a cobrança no cartão. Tente de novo.' };
-    return { id: pay.j.id, url: pay.j.invoiceUrl || '' };
-  }
-  const pay = asaasReq_(g, 'POST', '/payments', { customer: cli.j.id, billingType: 'PIX', value: o.valor, dueDate: venc, externalReference: String(o.numero), description: o.partidas + ' partidas do Parceiro de Dominó' });
-  if (pay.status >= 300 || !pay.j.id) return { erro: 'Não consegui gerar a cobrança agora. Tente de novo.' };
-  const qr = asaasReq_(g, 'GET', '/payments/' + pay.j.id + '/pixQrCode');
-  return { id: pay.j.id, pix: (qr.j && qr.j.payload) || '' };
-}
-// webhook_: o Asaas avisa que um pagamento caiu; confere e entrega o token
-function webhook_(e) {
-  const ok = () => ContentService.createTextOutput('ok').setMimeType(ContentService.MimeType.TEXT);
-  try {
-    const g = config_();
-    if (!g.asaasWebhook || e.parameter.wh !== g.asaasWebhook) return ok(); // segredo errado: ignora de boa
-    const ev = JSON.parse(e.postData.contents || '{}');
-    const pid = ev.payment && ev.payment.id;
-    if (!pid || !/^PAYMENT_(RECEIVED|CONFIRMED)$/.test(ev.event || '')) return ok();
-    trava_(() => {
-      const v = asaasReq_(g, 'GET', '/payments/' + pid); // confirma com o Asaas, não confia só no aviso
-      const p = v.j;
-      if (!p || !/^(RECEIVED|CONFIRMED|RECEIVED_IN_CASH)$/.test(p.status || '')) return;
-      const o = le_('Pedidos').find(x => x.asaasId === pid || String(x.numero) === String(p.externalReference));
-      if (!o || o.estado !== 'pendente') return;
-      liberaPedido_(o, 'Asaas ' + pid);
-    });
-  } catch (x) {}
-  return ok();
-}
-// liberaPedido_: cria o token, guarda no pedido e manda por e-mail se possível
-function liberaPedido_(o, origem) {
-  const tk = geraToken_(o.partidas, o.valor, origem);
-  o.estado = 'liberado'; o.token = tk; o.decidido = new Date().toISOString();
-  if (o.email && emailToken_(o)) o.avisado = new Date().toISOString();
-  grava_('Pedidos', o);
-  return tk;
-}
-function emailToken_(o) {
-  const g = config_();
-  const corpo = 'Olá, ' + o.nome.split(' ')[0] + '!\n\n' +
-    'Pagamento confirmado. Aqui está o seu token do Parceiro de Dominó (' + o.partidas + ' partidas):\n\n' +
-    o.token + '\n\n' +
-    'Como usar:\n' + (g.download ? '1. Baixe o app: ' + g.download + '\n2. ' : '') +
-    'No app, clique em "Resgatar token" e cole este código.\n\n' +
-    'Guarde este e-mail. Qualquer dúvida, é só responder' + (g.whatsapp ? ' ou chamar no WhatsApp (' + fone__(g.whatsapp) + ')' : '') + '.';
-  try { MailApp.sendEmail(o.email, 'Seu token do Parceiro de Dominó', corpo); return true; } catch (x) { return false; }
-}
-function email_(s) { s = String(s || '').trim(); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? s.slice(0, 120) : ''; }
-function fone__(s) { return s ? s.replace(/^55(\d\d)(\d+)(\d{4})$/, '($1) $2-$3') : ''; }
-
-// ---------- planilha: tudo guardado como texto, convertido na leitura
-const NUMEROS_ = { saldo: 1, resgatadas: 1, usadas: 1, ultN: 1, numero: 1, partidas: 1, valor: 1, preco: 1 };
-function aba_(n) { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('planilha')).getSheetByName(n); }
-function le_(n) {
-  const a = aba_(n), u = a.getLastRow(), k = ABAS[n];
-  if (u < 2) return [];
-  return a.getRange(2, 1, u - 1, k.length).getValues().map((l, i) => {
-    const o = { _l: i + 2 };
-    k.forEach((c, j) => {
-      const v = l[j];
-      o[c] = NUMEROS_[c] && n !== 'Config' ? Number(String(v).replace(',', '.')) || 0 : c === 'ilimitado' ? String(v).toLowerCase() === 'sim' : String(v).replace(/^'/, '');
-    });
-    return o;
-  }).filter(o => o[k[0]] !== '' && o[k[0]] !== 0);
-}
-function linha_(n, o) {
-  return ABAS[n].map(c => {
-    const v = o[c];
-    if (c === 'ilimitado') return v ? 'sim' : 'não';
-    const s = String(v == null ? '' : v);
-    return typeof v !== "number" && /^[=+\-@]/.test(s) ? "'" + s : s; // texto de cliente nunca vira fórmula
-  });
-}
-function grava_(n, o) { aba_(n).getRange(o._l, 1, 1, ABAS[n].length).setNumberFormat('@').setValues([linha_(n, o)]); }
-function inclui_(n, o) {
-  const a = aba_(n);
-  a.getRange(a.getLastRow() + 1, 1, 1, ABAS[n].length).setNumberFormat('@').setValues([linha_(n, o)]);
-}
-function setConfig_(chave, valor) {
-  const l = le_('Config').find(x => x.chave === chave);
-  if (l) { l.valor = valor; grava_('Config', l); }
-  else inclui_('Config', { chave: chave, valor: valor });
-}
-function config_() {
-  const g = Object.assign({}, CONFIG);
-  le_('Config').forEach(l => { g[l.chave] = l.valor; });
-  return g;
-}
+<footer><div class="wrap">Parceiro de Dominó — um produto da Atlas Construções LTDA (Grupo Atlas Engenharia).</div></footer>
+</body></html>
